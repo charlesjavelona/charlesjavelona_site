@@ -2,7 +2,6 @@
 title: How To Make a Neural Net Learn
 date: 2026-11-01
 tag: ai
-draft: true
 ---
 Everyone says neural nets "learn." But what does that actually mean? I wanted to stop nodding along, so I built one from scratch: no PyTorch, no TensorFlow, just ~40 lines of Python and NumPy.
 
