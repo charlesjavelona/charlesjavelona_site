@@ -5,6 +5,7 @@ type Investment = {
   sector?: string
   round: string
   year?: number
+  raised?: string
   investors: string[]
   article?: { title: string; source: string; url: string }
 }
@@ -17,6 +18,7 @@ const investments: Investment[] = [
     description: "AI-powered social game where players battle by showing off what they own",
     round: "Pre-seed",
     year: 2026,
+    raised: "$1M",
     investors: ["Parable VC", "Afore Capital", "Velocity Waterloo Fund"],
     article: {
       title: "Meet the teen founders turning wealth mogging into a fast-growing startup",
@@ -31,6 +33,7 @@ const investments: Investment[] = [
     description: "Shared cloud drive for teams and their AI agents (formerly Polygres)",
     round: "Seed",
     year: 2026,
+    raised: "$750K",
     investors: ["Y Combinator", "Founders Inc"],
     article: {
       title: "FlashDrive: A shared drive for your team and all your AI agents",
@@ -57,8 +60,9 @@ const investments: Investment[] = [
     sector: "Hiring",
     url: "https://www.colare.com",
     description: "Simulation-based technical assessments for hiring hardware engineers",
-    round: "Pre-seed · $2.5M",
+    round: "Pre-seed",
     year: 2026,
+    raised: "$2.5M",
     investors: ["Afore Capital", "Garage Capital", "Acadian Ventures"],
     article: {
       title: "Hiring A New Generation Of Hardware Engineers With Colare",
@@ -67,11 +71,12 @@ const investments: Investment[] = [
     },
   },
   {
-    name: "Curie Labs",
+    name: "Stealth",
     sector: "AI",
     description: "New model architecture for chemistry that learns the way physics works, not the way language works",
     round: "Pre-seed",
     year: 2026,
+    raised: "$2.3M",
     investors: ["Andreessen Horowitz (a16z)", "Lux Capital", "General Catalyst"],
   },
 ]
@@ -89,6 +94,7 @@ export default function InvestmentsPage() {
               <th className="font-semibold pb-2 pr-4">Company</th>
               <th className="font-semibold pb-2 pr-4">Sector</th>
               <th className="font-semibold pb-2 pr-4">Round</th>
+              <th className="font-semibold pb-2 pr-4">Raised</th>
               <th className="font-semibold pb-2 pr-4">Year</th>
               <th className="font-semibold pb-2 pr-4">Co-investors</th>
               <th className="font-semibold pb-2">Read</th>
@@ -118,6 +124,9 @@ export default function InvestmentsPage() {
                   {company.sector ?? <span className="text-muted-foreground">—</span>}
                 </td>
                 <td className="py-3 pr-4 whitespace-nowrap">{company.round}</td>
+                <td className="py-3 pr-4 whitespace-nowrap">
+                  {company.raised ?? <span className="text-muted-foreground">—</span>}
+                </td>
                 <td className="py-3 pr-4 whitespace-nowrap">
                   {company.year ?? <span className="text-muted-foreground">—</span>}
                 </td>
