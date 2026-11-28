@@ -2,6 +2,7 @@ type Investment = {
   name: string
   url?: string
   description?: string
+  sector?: string
   round: string
   investors: string[]
   article?: { title: string; source: string; url: string }
@@ -10,6 +11,7 @@ type Investment = {
 const investments: Investment[] = [
   {
     name: "LarpGPT",
+    sector: "Consumer",
     url: "https://larpgpt.com",
     description: "AI-powered social game where players battle by showing off what they own",
     round: "Pre-seed",
@@ -22,6 +24,7 @@ const investments: Investment[] = [
   },
   {
     name: "FlashDrive",
+    sector: "Developer Tools",
     url: "https://flashdrive.ai",
     description: "Shared cloud drive for teams and their AI agents (formerly Polygres)",
     round: "Seed",
@@ -34,6 +37,7 @@ const investments: Investment[] = [
   },
   {
     name: "GRU Space",
+    sector: "Space",
     url: "https://www.gru.space",
     description: "Building the first hotel on the Moon, using lunar soil as building material",
     round: "Pre-seed",
@@ -46,6 +50,7 @@ const investments: Investment[] = [
   },
   {
     name: "Colare",
+    sector: "Hiring",
     url: "https://www.colare.com",
     description: "Simulation-based technical assessments for hiring hardware engineers",
     round: "Pre-seed · $2.5M",
@@ -57,7 +62,9 @@ const investments: Investment[] = [
     },
   },
   {
-    name: "Currie Labs",
+    name: "Curie Labs",
+    sector: "AI",
+    description: "New model architecture for chemistry that learns the way physics works, not the way language works",
     round: "Pre-seed",
     investors: ["Andreessen Horowitz (a16z)", "Lux Capital", "General Catalyst"],
   },
@@ -80,54 +87,62 @@ export default function InvestmentsPage() {
         </a>
       </p>
 
-      <ul className="space-y-10">
-        {investments.map((company) => (
-          <li key={company.name}>
-            {company.url ? (
-              <a
-                href={company.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-lg hover:underline"
-              >
-                {company.name}
-              </a>
-            ) : (
-              <span className="text-lg">{company.name}</span>
-            )}
-            {company.description && (
-              <p className="text-muted-foreground mt-1">{company.description}</p>
-            )}
-
-            <h2 className="text-xs uppercase tracking-widest text-muted-foreground mt-4 mb-1">
-              Round
-            </h2>
-            <p>{company.round}</p>
-
-            <h2 className="text-xs uppercase tracking-widest text-muted-foreground mt-4 mb-1">
-              Co-investors
-            </h2>
-            <p>{company.investors.join(", ")}</p>
-
-            {company.article && (
-              <>
-                <h2 className="text-xs uppercase tracking-widest text-muted-foreground mt-4 mb-1">
-                  Read
-                </h2>
-                <a
-                  href={company.article.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:underline"
-                >
-                  {company.article.title}
-                </a>
-                <span className="text-muted-foreground"> · {company.article.source}</span>
-              </>
-            )}
-          </li>
-        ))}
-      </ul>
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm border-collapse">
+          <thead>
+            <tr className="text-left text-xs uppercase tracking-wider text-muted-foreground border-b border-border">
+              <th className="font-semibold pb-2 pr-4">Company</th>
+              <th className="font-semibold pb-2 pr-4">Sector</th>
+              <th className="font-semibold pb-2 pr-4">Round</th>
+              <th className="font-semibold pb-2 pr-4">Co-investors</th>
+              <th className="font-semibold pb-2">Read</th>
+            </tr>
+          </thead>
+          <tbody>
+            {investments.map((company) => (
+              <tr key={company.name} className="border-b border-border last:border-b-0 align-top">
+                <td className="py-3 pr-4">
+                  {company.url ? (
+                    <a
+                      href={company.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:underline"
+                    >
+                      {company.name}
+                    </a>
+                  ) : (
+                    company.name
+                  )}
+                  {company.description && (
+                    <p className="text-muted-foreground text-xs mt-1">{company.description}</p>
+                  )}
+                </td>
+                <td className="py-3 pr-4 whitespace-nowrap">
+                  {company.sector ?? <span className="text-muted-foreground">—</span>}
+                </td>
+                <td className="py-3 pr-4 whitespace-nowrap">{company.round}</td>
+                <td className="py-3 pr-4">{company.investors.join(", ")}</td>
+                <td className="py-3">
+                  {company.article ? (
+                    <a
+                      href={company.article.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={company.article.title}
+                      className="underline hover:text-muted-foreground"
+                    >
+                      {company.article.source}
+                    </a>
+                  ) : (
+                    <span className="text-muted-foreground">—</span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   )
 }
