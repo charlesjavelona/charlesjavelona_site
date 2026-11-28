@@ -45,6 +45,18 @@ const investments: Investment[] = [
     },
   },
   {
+    name: "Colare",
+    url: "https://www.colare.com",
+    description: "Simulation-based technical assessments for hiring hardware engineers",
+    round: "Pre-seed · $2.5M",
+    investors: ["Afore Capital", "Garage Capital", "Acadian Ventures"],
+    article: {
+      title: "Hiring A New Generation Of Hardware Engineers With Colare",
+      source: "Forbes",
+      url: "https://www.forbes.com/sites/davidprosser/2026/10/26/hiring-a-new-generation-of-hardware-engineers-with-colare",
+    },
+  },
+  {
     name: "Currie Labs",
     round: "Pre-seed",
     investors: ["Andreessen Horowitz (a16z)", "Lux Capital", "General Catalyst"],
@@ -55,7 +67,18 @@ export default function InvestmentsPage() {
   return (
     <>
       <h1 className="text-3xl font-normal mb-2">Investments</h1>
-      <p className="text-muted-foreground mb-10">Companies I&apos;ve invested in</p>
+      <p className="text-muted-foreground mb-2">Companies I&apos;ve invested in</p>
+      <p className="mb-10">
+        Want to see deal flow?{" "}
+        <a
+          href="https://angellist.com/s/chess-capital/Ik6hV"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline hover:text-muted-foreground"
+        >
+          Join Chess Capital on AngelList
+        </a>
+      </p>
 
       <ul className="space-y-10">
         {investments.map((company) => (
