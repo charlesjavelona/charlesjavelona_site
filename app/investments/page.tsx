@@ -4,6 +4,7 @@ type Investment = {
   description?: string
   sector?: string
   round: string
+  year?: number
   investors: string[]
   article?: { title: string; source: string; url: string }
 }
@@ -15,6 +16,7 @@ const investments: Investment[] = [
     url: "https://larpgpt.com",
     description: "AI-powered social game where players battle by showing off what they own",
     round: "Pre-seed",
+    year: 2026,
     investors: ["Parable VC", "Afore Capital", "Velocity Waterloo Fund"],
     article: {
       title: "Meet the teen founders turning wealth mogging into a fast-growing startup",
@@ -28,6 +30,7 @@ const investments: Investment[] = [
     url: "https://flashdrive.ai",
     description: "Shared cloud drive for teams and their AI agents (formerly Polygres)",
     round: "Seed",
+    year: 2026,
     investors: ["Y Combinator", "Founders Inc"],
     article: {
       title: "FlashDrive: A shared drive for your team and all your AI agents",
@@ -41,6 +44,7 @@ const investments: Investment[] = [
     url: "https://www.gru.space",
     description: "Building the first hotel on the Moon, using lunar soil as building material",
     round: "Pre-seed",
+    year: 2026,
     investors: ["Y Combinator", "Planet Ventures", "Tekedia Capital"],
     article: {
       title: "First Moon Hotel Planned by Nvidia and Y Combinator–Backed Startup GRU",
@@ -54,6 +58,7 @@ const investments: Investment[] = [
     url: "https://www.colare.com",
     description: "Simulation-based technical assessments for hiring hardware engineers",
     round: "Pre-seed · $2.5M",
+    year: 2026,
     investors: ["Afore Capital", "Garage Capital", "Acadian Ventures"],
     article: {
       title: "Hiring A New Generation Of Hardware Engineers With Colare",
@@ -66,6 +71,7 @@ const investments: Investment[] = [
     sector: "AI",
     description: "New model architecture for chemistry that learns the way physics works, not the way language works",
     round: "Pre-seed",
+    year: 2026,
     investors: ["Andreessen Horowitz (a16z)", "Lux Capital", "General Catalyst"],
   },
 ]
@@ -74,18 +80,7 @@ export default function InvestmentsPage() {
   return (
     <>
       <h1 className="text-3xl font-normal mb-2">Investments</h1>
-      <p className="text-muted-foreground mb-2">Companies I&apos;ve invested in</p>
-      <p className="mb-10">
-        Want to see deal flow?{" "}
-        <a
-          href="https://angellist.com/s/chess-capital/Ik6hV"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="underline hover:text-muted-foreground"
-        >
-          Join Chess Capital on AngelList
-        </a>
-      </p>
+      <p className="text-muted-foreground mb-10">Companies I&apos;ve invested in</p>
 
       <div className="overflow-x-auto">
         <table className="w-full text-sm border-collapse">
@@ -94,6 +89,7 @@ export default function InvestmentsPage() {
               <th className="font-semibold pb-2 pr-4">Company</th>
               <th className="font-semibold pb-2 pr-4">Sector</th>
               <th className="font-semibold pb-2 pr-4">Round</th>
+              <th className="font-semibold pb-2 pr-4">Year</th>
               <th className="font-semibold pb-2 pr-4">Co-investors</th>
               <th className="font-semibold pb-2">Read</th>
             </tr>
@@ -122,6 +118,9 @@ export default function InvestmentsPage() {
                   {company.sector ?? <span className="text-muted-foreground">—</span>}
                 </td>
                 <td className="py-3 pr-4 whitespace-nowrap">{company.round}</td>
+                <td className="py-3 pr-4 whitespace-nowrap">
+                  {company.year ?? <span className="text-muted-foreground">—</span>}
+                </td>
                 <td className="py-3 pr-4">{company.investors.join(", ")}</td>
                 <td className="py-3">
                   {company.article ? (
@@ -143,6 +142,18 @@ export default function InvestmentsPage() {
           </tbody>
         </table>
       </div>
+
+      <p className="mt-10">
+        Want to see deal flow?{" "}
+        <a
+          href="https://angellist.com/s/chess-capital/Ik6hV"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline hover:text-muted-foreground"
+        >
+          Join Chess Capital on AngelList
+        </a>
+      </p>
     </>
   )
 }
