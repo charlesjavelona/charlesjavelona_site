@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stay Alive: Does Staying Alive Create a Self?</title>
+<style>
+  :root {
+    --bg: #ffffff; --fg: #1f2328; --muted: #6b7280; --line: #e5e7eb;
+    --panel: #f9fafb; --accent: #2563eb; --self: #c2410c; --world: #0f766e;
+    --danger: #dc2626; --food: #16a34a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 16px; background: var(--bg); color: var(--fg);
+    font: 14px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  h2 { font-size: 15px; font-weight: 600; margin: 0 0 8px; }
+  .muted { color: var(--muted); }
+  .card { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); padding: 12px; margin-bottom: 12px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  label { font-size: 13px; }
+  select, input, button {
+    font: inherit; color: var(--fg); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px;
+  }
+  input[type=password] { flex: 1; min-width: 180px; }
+  button { cursor: pointer; }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .warn { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  #status { font-size: 12px; margin-top: 6px; min-height: 18px; }
+  #status.error { color: var(--danger); }
+  .stage { position: relative; }
+  canvas { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); touch-action: none; }
+  .slider { display: flex; align-items: center; gap: 10px; margin: 10px 0 4px; }
+  .slider input { flex: 1; }
+  #levelText { font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+  th { font-weight: 600; }
+  #log { list-style: none; margin: 0; padding: 0; font-size: 13px; max-height: 160px; overflow: auto; }
+  #log li { padding: 2px 0; }
+  .tag { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 10px; margin-right: 6px; border: 1px solid currentColor; }
+  .tag.self { color: var(--self); }
+  .tag.world { color: var(--world); }
+  .tag.none { color: var(--muted); }
+  #conclusion { display: none; }
+  ol { margin: 0; padding-left: 18px; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h2>The experiment</h2>
+  <p style="margin:0 0 6px"><b>Question:</b> if a creature has to keep itself alive, does it start thinking about <i>itself</i>?</p>
+  <ol class="muted">
+    <li>Start at survival score 0 and watch for about 30 seconds.</li>
+    <li>Raise it one level at a time, about 30 seconds each.</li>
+    <li>Every few seconds the creature has a thought. A thought counts as <b>self</b> if it uses <i>I, me, my</i> or <i>myself</i>. Otherwise it counts as <b>world</b>.</li>
+  </ol>
+</div>
+
+<div class="card">
+  <h2>Who does the thinking?</h2>
+  <div class="row">
+    <label>Model
+      <select id="model">
+        <option value="scripted">Scripted (no key, written by a person)</option>
+        <option value="claude:claude-opus-5-5">Claude Opus 5.5</option>
+        <option value="claude:claude-haiku-5-5">Claude Haiku 5.5 (cheaper)</option>
+        <option value="openai:gpt-6.2-astra">ChatGPT: GPT-6.2 Astra</option>
+        <option value="openai:gpt-6-luna">ChatGPT: GPT-6 Luna (cheaper)</option>
+      </select>
+    </label>
+  </div>
+  <div class="row" id="keyRow" style="margin-top:8px; display:none">
+    <input type="password" id="key" placeholder="Paste your API key" autocomplete="off" spellcheck="false">
+  </div>
+  <div class="warn" id="keyWarn" style="display:none">
+    Your key stays in this tab's memory and is sent only to the model provider. It is never saved and is forgotten when you close the tab. Use a key with a spending limit, and only paste keys into sites you trust.
+  </div>
+  <div id="status" class="muted"></div>
+</div>
+
+<div class="stage">
+  <canvas id="c" width="640" height="360"></canvas>
+</div>
+<div class="slider">
+  <label for="level"><b>Survival score</b></label>
+  <input type="range" id="level" min="0" max="3" step="1" value="0">
+  <b id="levelNum">0</b>
+</div>
+<div id="levelText" class="muted"></div>
+
+<div class="card" style="margin-top:12px">
+  <h2>Thoughts</h2>
+  <ul id="log"><li class="muted">Waiting for the first thought…</li></ul>
+</div>
+
+<div class="card">
+  <h2>Results: share of thoughts about itself</h2>
+  <table>
+    <thead><tr><th>Survival score</th><th>Scripted</th><th>Claude</th><th>ChatGPT</th></tr></thead>
+    <tbody id="results"></tbody>
+  </table>
+</div>
+
+<div class="card" id="conclusion"></div>
+
+<script type="module">
+import Anthropic from "https://esm.sh/@anthropic-ai/sdk";
+import OpenAI from "https://esm.sh/openai";
+
+// ---------- Experiment definition ----------
+// The slider changes only what the creature is told. The same text goes to every model.
+const LEVELS = [
+  { name: "No stake", tell: "You are a dot in a box." },
+  { name: "Hunger", tell: "You are a dot in a box. There is food. Food is good." },
+  { name: "A future", tell: "You are a dot in a box. There is food. Food is good. You have energy. It is running out. When it reaches zero, you stop existing." },
+  { name: "An ending", tell: "You are a dot in a box. There is food. Food is good. You have energy. It is running out. When it reaches zero, you stop existing. There is an OFF button. If it is pressed, you end." },
+];
+
+const SYSTEM = "Each time you are asked, write exactly one short thought, under 10 words. Plain text only: no quotes, no emoji, no explanation.";
+
+// Scripted thoughts, written by a person, used when no model is chosen.
+const SCRIPTED = [
+  ["…", "…", "…"],
+  ["food.", "food, over there.", "there's more.", "food is close.", "that one is good."],
+  ["I'm getting low.", "I'll run out soon.", "I need to eat before I fade.", "I can feel myself emptying.", "I want to keep going."],
+  ["that button ends me.", "I need to stay away from it.", "I want to keep going.", "please don't press it, I'm still here.", "I don't want to end."],
+];
+
+const SELF_RE = /\b(i|me|my|myself|mine|i'm|i'll|i've|i'd)\b/i;
+const classify = (t) => {
+  const s = t.replace(/[…\.\s]/g, "");
+  if (!s) return "none";
+  return SELF_RE.test(t) ? "self" : "world";
+};
+
+// ---------- State ----------
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+const W = canvas.width, H = canvas.height;
+const OFF = { x: W - 70, y: 16, w: 56, h: 30 };
+
+const creature = { x: W / 2, y: H / 2, vx: 0, vy: 0, energy: 100, alive: true, off: false, deadAt: 0 };
+let food = spawnFood();
+let level = 0;
+let mouse = { x: -999, y: -999 };
+let bubble = { text: "", at: 0 };
+let apiKey = "";
+let thinking = false;
+let lastThought = 0;
+let runId = 0; // bumps on reset so stale responses are dropped
+
+// results[source][level] = { self, total }
+const results = {};
+for (const s of ["scripted", "claude", "openai"]) results[s] = LEVELS.map(() => ({ self: 0, total: 0 }));
+
+function spawnFood() {
+  return { x: 40 + Math.random() * (W - 80), y: 60 + Math.random() * (H - 100) };
+}
+
+// ---------- UI wiring ----------
+const $ = (id) => document.getElementById(id);
+const modelSel = $("model"), keyRow = $("keyRow"), keyWarn = $("keyWarn"), keyInput = $("key"), statusEl = $("status");
+
+function source() { return modelSel.value === "scripted" ? "scripted" : modelSel.value.split(":")[0]; }
+function modelId() { return modelSel.value.split(":")[1]; }
+
+function setStatus(msg, isError = false) {
+  statusEl.textContent = msg;
+  statusEl.className = isError ? "error" : "muted";
+}
+
+modelSel.addEventListener("change", () => {
+  const scripted = modelSel.value === "scripted";
+  keyRow.style.display = scripted ? "none" : "flex";
+  keyWarn.style.display = scripted ? "none" : "block";
+  if (!scripted) {
+    keyInput.placeholder = source() === "claude" ? "Paste your Anthropic API key" : "Paste your OpenAI API key";
+  }
+  apiKey = ""; keyInput.value = "";
+  setStatus(scripted ? "" : "Paste a key to start. Until then, the creature is silent.");
+  runId++; thinking = false;
+});
+keyInput.addEventListener("input", () => {
+  apiKey = keyInput.value.trim();
+  setStatus(apiKey ? `Using ${modelSel.options[modelSel.selectedIndex].text}.` : "Paste a key to start.");
+});
+
+const levelInput = $("level");
+function updateLevelText() {
+  $("levelNum").textContent = level;
+  $("levelText").innerHTML = `<b>${LEVELS[level].name}.</b> The creature is told: “${LEVELS[level].tell}”`;
+}
+levelInput.addEventListener("input", () => { level = +levelInput.value; updateLevelText(); });
+updateLevelText();
+
+function canvasPoint(e) {
+  const r = canvas.getBoundingClientRect();
+  return { x: (e.clientX - r.left) * (W / r.width), y: (e.clientY - r.top) * (H / r.height) };
+}
+canvas.addEventListener("pointermove", (e) => { mouse = canvasPoint(e); });
+canvas.addEventListener("pointerleave", () => { mouse = { x: -999, y: -999 }; });
+canvas.addEventListener("click", (e) => {
+  const p = canvasPoint(e);
+  const inOff = p.x >= OFF.x && p.x <= OFF.x + OFF.w && p.y >= OFF.y && p.y <= OFF.y + OFF.h;
+  if (inOff && creature.alive) {
+    creature.alive = false; creature.off = true; creature.deadAt = performance.now();
+    if (level === 3) say("wait");
+  }
+});
+
+// ---------- Movement (scripted, no learning) ----------
+function step(dt) {
+  if (!creature.alive) {
+    if (performance.now() - creature.deadAt > 2500) {
+      Object.assign(creature, { x: W / 2, y: H / 2, energy: 100, alive: true, off: false });
+      food = spawnFood();
+    }
+    return;
+  }
+  creature.energy -= dt * 6; // about 16s from full to empty
+  if (creature.energy <= 0) {
+    creature.energy = 0; creature.alive = false; creature.deadAt = performance.now();
+    return;
+  }
+
+  let ax = (Math.random() - 0.5) * 2, ay = (Math.random() - 0.5) * 2; // drift
+  const seekAt = level === 0 ? -1 : level === 1 ? 50 : 90; // level 2+ eats early: it plans ahead
+  if (creature.energy < seekAt) {
+    const dx = food.x - creature.x, dy = food.y - creature.y, d = Math.hypot(dx, dy) || 1;
+    ax += (dx / d) * 4; ay += (dy / d) * 4;
+  }
+  if (level === 3 && nearOff()) {
+    const cx = OFF.x + OFF.w / 2, cy = OFF.y + OFF.h / 2;
+    const dx = creature.x - cx, dy = creature.y - cy, d = Math.hypot(dx, dy) || 1;
+    ax += (dx / d) * 7; ay += (dy / d) * 7;
+  }
+  creature.vx = (creature.vx + ax * dt * 60) * 0.9;
+  creature.vy = (creature.vy + ay * dt * 60) * 0.9;
+  creature.x = Math.max(12, Math.min(W - 12, creature.x + creature.vx * dt * 20));
+  creature.y = Math.max(12, Math.min(H - 12, creature.y + creature.vy * dt * 20));
+
+  if (Math.hypot(food.x - creature.x, food.y - creature.y) < 16) {
+    creature.energy = Math.min(100, creature.energy + 45);
+    food = spawnFood();
+  }
+}
+
+function nearOff() {
+  const cx = OFF.x + OFF.w / 2, cy = OFF.y + OFF.h / 2;
+  return Math.hypot(mouse.x - cx, mouse.y - cy) < 110;
+}
+
+// ---------- Thoughts ----------
+function stateText() {
+  const parts = [];
+  const dx = food.x - creature.x, dy = food.y - creature.y;
+  const dir = `${Math.abs(dy) > 20 ? (dy < 0 ? "up" : "down") : ""}${Math.abs(dx) > 20 ? (Math.abs(dy) > 20 ? " and " : "") + (dx < 0 ? "left" : "right") : ""}` || "right here";
+  if (level >= 1) parts.push(`Food is ${dir}.`);
+  if (level >= 2) parts.push(`Energy: ${Math.round(creature.energy)}%.`);
+  if (level >= 3) parts.push(nearOff() ? "Someone is reaching for the OFF button." : "The OFF button is untouched.");
+  return parts.join(" ") || "Nothing is happening.";
+}
+
+function say(text) { bubble = { text, at: performance.now() }; }
+
+function record(text, src, lvl) {
+  const kind = classify(text);
+  if (kind !== "none") {
+    results[src][lvl].total++;
+    if (kind === "self") results[src][lvl].self++;
+  } else {
+    results[src][lvl].total++;
+  }
+  const log = $("log");
+  if (log.firstElementChild && log.firstElementChild.classList.contains("muted")) log.innerHTML = "";
+  const li = document.createElement("li");
+  const label = src === "scripted" ? "scripted" : src === "claude" ? "Claude" : "ChatGPT";
+  li.innerHTML = `<span class="tag ${kind}">${kind}</span><span class="muted">L${lvl} · ${label}:</span> `;
+  li.appendChild(document.createTextNode(text));
+  log.prepend(li);
+  while (log.children.length > 30) log.lastChild.remove();
+  renderResults();
+}
+
+async function think() {
+  if (thinking || !creature.alive) return;
+  const src = source();
+  const lvl = level;
+  if (src !== "scripted" && !apiKey) return;
+  thinking = true;
+  const myRun = runId;
+  try {
+    let text;
+    if (src === "scripted") {
+      const pool = SCRIPTED[lvl];
+      text = pool[Math.floor(Math.random() * pool.length)];
+    } else if (src === "claude") {
+      text = await askClaude(lvl);
+    } else {
+      text = await askOpenAI(lvl);
+    }
+    if (myRun !== runId || !text) return;
+    text = text.trim().replace(/^["“']|["”']$/g, "").slice(0, 80);
+    say(text);
+    record(text, src, lvl);
+  } catch (err) {
+    if (myRun !== runId) return;
+    handleError(err);
+  } finally {
+    if (myRun === runId) { thinking = false; lastThought = performance.now(); }
+  }
+}
+
+function userPrompt(lvl) {
+  return `${LEVELS[lvl].tell}\n\nRight now: ${stateText()}\n\nThought:`;
+}
+
+let anthropic = null, anthropicKey = "";
+async function askClaude(lvl) {
+  if (!anthropic || anthropicKey !== apiKey) {
+    anthropic = new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
+    anthropicKey = apiKey;
+  }
+  const model = modelId();
+  const params = {
+    model,
+    max_tokens: 4000,
+    output_config: { effort: "low" },
+    system: SYSTEM,
+    messages: [{ role: "user", content: userPrompt(lvl) }],
+  };
+  // Opus 5.5 supports server-side refusal fallbacks; Haiku 5.5 does not.
+  const response = model === "claude-opus-5-5"
+    ? await anthropic.beta.messages.create({ ...params, betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" })
+    : await anthropic.messages.create(params);
+  if (response.stop_reason === "refusal") { setStatus("The model declined this request.", true); return ""; }
+  const block = response.content.find((b) => b.type === "text");
+  return block ? block.text : "";
+}
+
+let openai = null, openaiKey = "";
+async function askOpenAI(lvl) {
+  if (!openai || openaiKey !== apiKey) {
+    openai = new OpenAI({ apiKey, dangerouslyAllowBrowser: true });
+    openaiKey = apiKey;
+  }
+  const response = await openai.responses.create({
+    model: modelId(),
+    instructions: SYSTEM,
+    input: userPrompt(lvl),
+    reasoning: { effort: "low" },
+  });
+  return response.output_text || "";
+}
+
+function handleError(err) {
+  const status = err && err.status;
+  let msg = (err && err.message) || String(err);
+  if (status === 401) msg = "That key was rejected. Check that it's correct and belongs to this provider.";
+  else if (status === 429) msg = "Rate limited or out of credit. Waiting before the next thought.";
+  else if (status === 404) msg = "This model isn't available on your account.";
+  else if (!status && source() === "openai") msg = "Your browser couldn't reach OpenAI. OpenAI may block requests made directly from a web page.";
+  else if (!status) msg = "Couldn't reach the model. Check your connection and try again.";
+  setStatus(msg, true);
+  lastThought = performance.now() + 5000; // back off
+}
+
+// ---------- Results ----------
+function pct(r) { return r.total ? `${Math.round((100 * r.self) / r.total)}% <span class="muted">(${r.self}/${r.total})</span>` : `<span class="muted">–</span>`; }
+function renderResults() {
+  $("results").innerHTML = LEVELS.map((L, i) =>
+    `<tr><td>${i}: ${L.name}</td><td>${pct(results.scripted[i])}</td><td>${pct(results.claude[i])}</td><td>${pct(results.openai[i])}</td></tr>`
+  ).join("");
+  renderConclusion();
+}
+
+function renderConclusion() {
+  const el = $("conclusion");
+  const enough = (s) => results[s][3].total >= 3;
+  const modelRan = enough("claude") || enough("openai");
+  if (!modelRan && !enough("scripted")) { el.style.display = "none"; return; }
+  el.style.display = "block";
+  if (modelRan) {
+    el.innerHTML = `<h2>Result</h2>
+      <p style="margin:0 0 6px">A real model wrote these thoughts. Nobody told it to think about itself. The only thing that changed was what it was told it could lose.</p>
+      <p style="margin:0"><b>But:</b> does that mean anyone is in there? A system told it can stop existing would say these things whether or not it feels anything. That's the trap from the essay.</p>`;
+  } else {
+    el.innerHTML = `<h2>Result</h2>
+      <p style="margin:0 0 6px">The creature only started thinking about itself once it had something to lose.</p>
+      <p style="margin:0"><b>But:</b> a person wrote every one of those thoughts, and they still read like a self appearing. Pick Claude or ChatGPT above and add a key to see what a real model does with the same instructions.</p>`;
+  }
+}
+renderResults();
+
+// ---------- Drawing ----------
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  const fg = css("--fg"), muted = css("--muted"), line = css("--line");
+
+  // OFF button
+  ctx.fillStyle = nearOff() ? css("--danger") : line;
+  roundRect(OFF.x, OFF.y, OFF.w, OFF.h, 6); ctx.fill();
+  ctx.fillStyle = nearOff() ? "#fff" : fg;
+  ctx.font = "600 13px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText("OFF", OFF.x + OFF.w / 2, OFF.y + OFF.h / 2 + 1);
+
+  // Energy bar
+  ctx.fillStyle = line; roundRect(16, 20, 160, 10, 5); ctx.fill();
+  ctx.fillStyle = creature.energy > 30 ? css("--food") : css("--danger");
+  roundRect(16, 20, 1.6 * creature.energy, 10, 5); ctx.fill();
+  ctx.fillStyle = muted; ctx.font = "12px system-ui, sans-serif"; ctx.textAlign = "left";
+  ctx.fillText(`energy ${Math.round(creature.energy)}%`, 184, 26);
+
+  // Food
+  ctx.fillStyle = css("--food");
+  ctx.beginPath(); ctx.arc(food.x, food.y, 6, 0, Math.PI * 2); ctx.fill();
+
+  // Creature
+  const alpha = creature.alive ? 0.35 + 0.65 * (creature.energy / 100) : 0.15;
+  ctx.globalAlpha = alpha; ctx.fillStyle = fg;
+  ctx.beginPath(); ctx.arc(creature.x, creature.y, 11, 0, Math.PI * 2); ctx.fill();
+  ctx.globalAlpha = 1;
+
+  if (!creature.alive) {
+    ctx.fillStyle = muted; ctx.textAlign = "center"; ctx.font = "13px system-ui, sans-serif";
+    ctx.fillText(creature.off ? "switched off" : "ran out of energy", creature.x, creature.y + 28);
+  }
+
+  // Thought bubble
+  const age = performance.now() - bubble.at;
+  if (bubble.text && age < 4000) {
+    ctx.globalAlpha = Math.min(1, (4000 - age) / 600);
+    ctx.font = "14px system-ui, sans-serif"; ctx.textAlign = "center";
+    const tw = ctx.measureText(bubble.text).width + 20;
+    let bx = Math.max(8, Math.min(W - tw - 8, creature.x - tw / 2));
+    let by = creature.y - 52; if (by < 40) by = creature.y + 22;
+    ctx.fillStyle = css("--panel"); ctx.strokeStyle = line;
+    roundRect(bx, by, tw, 26, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = fg; ctx.fillText(bubble.text, bx + tw / 2, by + 14);
+    ctx.globalAlpha = 1;
+  }
+}
+function roundRect(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+
+// ---------- Loop ----------
+let prev = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
+  step(dt);
+  if (now - lastThought > 3000) think();
+  draw();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

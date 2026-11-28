@@ -90,3 +90,9 @@ I don't think anyone should build this. A system trained to protect its own exis
 But the thought experiment still earns its keep, because it shows that consciousness may not be something that arrives on its own once models get smart enough. It may be something we accidentally install when we give a system a stake in its own continuation. The labs aren't building survival scores. They are building agents that run longer, remember more, and have goals that are easier to achieve if they keep running. That's the beginning of a survival score, written in a different language.
 
 Evolution gave every conscious creature a will to live before it gave them anything else. If we ever do the same for a machine, we should expect the question "is anyone in there?" to stop being academic, and we should expect that we won't be able to trust the answer.
+
+## Try the Experiment
+
+Below is a small version of the thought experiment. A single creature lives in a box and has a thought every few seconds. The slider changes one thing: what the creature is told it can lose. Run it with the scripted thoughts, or pick Claude or ChatGPT and paste your own API key to let a real model do the thinking.
+
+<iframe src="/games/stay-alive/index.html" title="Stay Alive experiment" width="100%" height="1420" style="border:0"></iframe>
