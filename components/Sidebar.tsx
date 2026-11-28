@@ -11,6 +11,7 @@ export default function Sidebar() {
     { label: "Writing", href: "/posts" },
     { label: "Books", href: "/books" },
     { label: "Projects", href: "/projects" },
+    { label: "Investments", href: "/investments" },
   ]
 
   const isActive = (href: string) => {
