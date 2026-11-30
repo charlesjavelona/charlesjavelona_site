@@ -1,0 +1,128 @@
+'use server';
+
+import { cookies, headers } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { after } from 'next/server';
+import { sendAlert } from '@/lib/alert';
+import {
+  IP_MAX_FAILURES,
+  IP_WINDOW_SECONDS,
+  GLOBAL_MAX_FAILURES,
+  isLocked,
+  recordFailure,
+} from '@/lib/loginGuard';
+import {
+  SESSION_COOKIE,
+  SESSION_TTL_SECONDS,
+  checkPassword,
+  createSessionToken,
+  verifySessionToken,
+} from '@/lib/auth';
+import { SLUG_RE, readPost, writePost } from '@/lib/postStore';
+
+async function requireAuth() {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  if (!(await verifySessionToken(token))) throw new Error('Not signed in');
+}
+
+async function requestInfo() {
+  const h = await headers();
+  const ip = h.get('x-real-ip') || h.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown';
+  const place = [h.get('x-vercel-ip-city'), h.get('x-vercel-ip-country')]
+    .filter(Boolean)
+    .map((s) => decodeURIComponent(s!))
+    .join(', ');
+  const summary = [
+    `IP: ${ip}${place ? ` (${place})` : ''}`,
+    `Browser: ${h.get('user-agent') || 'unknown'}`,
+    `Time: ${new Date().toISOString()}`,
+  ].join('\n');
+  return { ip, summary };
+}
+
+const LOCKED_MESSAGE = 'Too many failed attempts. Sign-in is locked for a while.';
+
+export async function login(_prev: string | null, formData: FormData): Promise<string | null> {
+  const password = String(formData.get('password') ?? '');
+  const { ip, summary } = await requestInfo();
+
+  try {
+    if (await isLocked(ip)) return LOCKED_MESSAGE;
+  } catch (e) {
+    console.error('[login] lockout check failed', e);
+    return 'Sign-in is unavailable right now.';
+  }
+
+  if (!(await checkPassword(password))) {
+    const r = await recordFailure(ip);
+    if (r.ipJustLocked) {
+      after(() =>
+        sendAlert(
+          'Editor sign-in locked: repeated wrong passwords',
+          `${IP_MAX_FAILURES} wrong passwords in a row from one address. ` +
+            `That address is locked out for ${IP_WINDOW_SECONDS / 60} minutes.\n\n${summary}`,
+        ),
+      );
+    }
+    if (r.globalJustLocked) {
+      after(() =>
+        sendAlert(
+          'Editor sign-in locked for everyone',
+          `${GLOBAL_MAX_FAILURES} wrong passwords from many addresses within an hour. ` +
+            `Sign-in is locked for everyone, you included, until the hour is up.\n\nLatest attempt:\n${summary}`,
+        ),
+      );
+    }
+    await new Promise((res) => setTimeout(res, 1000)); // slow down guessing
+    return r.ipCount >= IP_MAX_FAILURES ? LOCKED_MESSAGE : 'Wrong password';
+  }
+
+  after(() =>
+    sendAlert(
+      'New sign-in to your site editor',
+      `Someone just signed in to /admin. If this wasn't you, change ADMIN_PASSWORD and ` +
+        `SESSION_SECRET in Vercel and redeploy; that signs everyone out.\n\n${summary}`,
+    ),
+  );
+  (await cookies()).set(SESSION_COOKIE, await createSessionToken(), {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'strict',
+    path: '/',
+    maxAge: SESSION_TTL_SECONDS,
+  });
+  redirect('/admin');
+}
+
+export async function logout() {
+  (await cookies()).delete(SESSION_COOKIE);
+  redirect('/admin/login');
+}
+
+export type SaveResult = { ok: true; sha: string | null } | { ok: false; error: string };
+
+export async function savePost(input: {
+  slug: string;
+  raw: string;
+  sha: string | null;
+  isNew: boolean;
+}): Promise<SaveResult> {
+  try {
+    await requireAuth();
+    if (!SLUG_RE.test(input.slug)) {
+      return { ok: false, error: 'Slug can only use lowercase letters, numbers and dashes.' };
+    }
+    if (input.isNew && (await readPost(input.slug))) {
+      return { ok: false, error: `A post named "${input.slug}" already exists.` };
+    }
+    const sha = await writePost(
+      input.slug,
+      input.raw,
+      input.sha,
+      `${input.isNew ? 'Add' : 'Update'} post: ${input.slug}`,
+    );
+    return { ok: true, sha };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : 'Save failed' };
+  }
+}

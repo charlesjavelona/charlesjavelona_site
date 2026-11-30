@@ -1,0 +1,25 @@
+import { notFound } from 'next/navigation';
+import { readPost } from '@/lib/postStore';
+import Editor from './Editor';
+
+const NEW_TEMPLATE = (date: string) => `---
+title: "Untitled"
+date: ${date}
+draft: true
+---
+
+Start writing…
+`;
+
+export default async function EditPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+
+  if (slug === 'new') {
+    const today = new Date().toISOString().split('T')[0];
+    return <Editor initialSlug="" initialRaw={NEW_TEMPLATE(today)} initialSha={null} isNew />;
+  }
+
+  const post = await readPost(slug);
+  if (!post) notFound();
+  return <Editor initialSlug={post.slug} initialRaw={post.raw} initialSha={post.sha} isNew={false} />;
+}
