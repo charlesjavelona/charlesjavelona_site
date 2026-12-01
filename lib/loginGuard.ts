@@ -4,7 +4,7 @@
 // covers a single instance (fine for local dev, weaker in production).
 import 'server-only';
 
-export const IP_MAX_FAILURES = 5;
+export const IP_MAX_FAILURES = 3;
 export const IP_WINDOW_SECONDS = 15 * 60;
 export const GLOBAL_MAX_FAILURES = 30;
 export const GLOBAL_WINDOW_SECONDS = 60 * 60;
