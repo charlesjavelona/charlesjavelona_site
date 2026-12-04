@@ -42,7 +42,22 @@ async function requestInfo() {
 
 const LOCKED_MESSAGE = 'Too many failed attempts. Sign-in is locked for a while.';
 
+/** Names any setting the editor needs that is missing, so sign-in can say so instead of crashing. */
+function missingSettings(): string[] {
+  const missing: string[] = [];
+  if (!process.env.ADMIN_PASSWORD) missing.push('ADMIN_PASSWORD');
+  if ((process.env.SESSION_SECRET ?? '').length < 32) {
+    missing.push('SESSION_SECRET (at least 32 characters)');
+  }
+  if (process.env.NODE_ENV === 'production' && !process.env.GITHUB_TOKEN) missing.push('GITHUB_TOKEN');
+  return missing;
+}
+
 export async function login(_prev: string | null, formData: FormData): Promise<string | null> {
+  const missing = missingSettings();
+  if (missing.length) {
+    return `The editor is not set up yet. Missing in Vercel: ${missing.join(', ')}.`;
+  }
   const password = String(formData.get('password') ?? '');
   const { ip, summary } = await requestInfo();
 
