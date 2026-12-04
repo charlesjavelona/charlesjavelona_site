@@ -3,12 +3,11 @@ import { readPost } from '@/lib/postStore';
 import Editor from './Editor';
 
 const NEW_TEMPLATE = (date: string) => `---
-title: "Untitled"
+title:
 date: ${date}
 draft: true
 ---
 
-Start writing…
 `;
 
 export default async function EditPage({ params }: { params: Promise<{ slug: string }> }) {
