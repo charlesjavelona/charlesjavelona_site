@@ -4,6 +4,7 @@ import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { after } from 'next/server';
 import { sendAlert } from '@/lib/alert';
+import { generate } from '@/lib/gemini';
 import {
   IP_MAX_FAILURES,
   IP_WINDOW_SECONDS,
@@ -112,6 +113,47 @@ export async function login(_prev: string | null, formData: FormData): Promise<s
 export async function logout() {
   (await cookies()).delete(SESSION_COOKIE);
   redirect('/admin/login');
+}
+
+export type AskResult = { ok: true; text: string } | { ok: false; error: string };
+
+/**
+ * Writing assistant. `target` is the text to work on (the selection, or the
+ * whole draft); `post` is the full draft, sent as context so edits fit the piece.
+ */
+export async function askNeon(input: {
+  instruction: string;
+  target: string;
+  title: string;
+  post: string;
+}): Promise<AskResult> {
+  try {
+    await requireAuth();
+    const instruction = input.instruction.trim().slice(0, 2000);
+    if (!instruction) return { ok: false, error: 'Say what you want done.' };
+    const post = input.post.slice(0, 200_000);
+    const target = input.target.slice(0, 100_000);
+    const wholePost = target === input.post;
+
+    const prompt = [
+      'You are a sharp, respectful editor helping the author of a personal blog.',
+      'Keep the author\'s voice. Do not invent facts, numbers, quotes or sources.',
+      'Reply with only the requested text, in Markdown, with no preamble, notes or code fences.',
+      '',
+      `Post title: ${input.title || '(untitled)'}`,
+      '',
+      wholePost ? '<post>' : '<full_post_for_context>',
+      post,
+      wholePost ? '</post>' : '</full_post_for_context>',
+      ...(wholePost ? [] : ['', '<selected_text>', target, '</selected_text>']),
+      '',
+      `Task (apply it to the ${wholePost ? 'post' : 'selected text only'}): ${instruction}`,
+    ].join('\n');
+
+    return { ok: true, text: await generate(prompt) };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : 'The assistant failed.' };
+  }
 }
 
 export type SaveResult = { ok: true; sha: string | null } | { ok: false; error: string };

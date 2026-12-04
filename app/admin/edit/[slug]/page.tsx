@@ -2,6 +2,9 @@ import { notFound } from 'next/navigation';
 import { readPost } from '@/lib/postStore';
 import Editor from './Editor';
 
+// Gives the writing assistant time to answer.
+export const maxDuration = 120;
+
 const NEW_TEMPLATE = (date: string) => `---
 title:
 date: ${date}

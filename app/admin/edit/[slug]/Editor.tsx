@@ -14,7 +14,7 @@ import Link from 'next/link';
 import { marked } from 'marked';
 import PostArticle from '@/components/PostArticle';
 import { type Fields, getField, joinPost, setField, splitPost } from '@/lib/frontmatter';
-import { savePost } from '../../actions';
+import { askNeon, savePost } from '../../actions';
 
 type Props = {
   initialSlug: string;
@@ -24,6 +24,32 @@ type Props = {
 };
 
 type View = 'write' | 'split' | 'preview';
+
+type AiRequest = {
+  start: number;
+  end: number;
+  original: string;
+  whole: boolean;
+  kind: 'text' | 'titles' | 'continue';
+};
+
+const QUICK_ACTIONS: { label: string; instruction: string; kind?: AiRequest['kind']; whole?: boolean }[] = [
+  { label: 'Improve', instruction: 'Improve clarity and flow. Keep the meaning and roughly the same length.' },
+  { label: 'Shorten', instruction: 'Make it about a third shorter without losing the key points.' },
+  { label: 'Fix grammar', instruction: 'Fix spelling, grammar and punctuation only. Change nothing else.' },
+  { label: 'Punchier', instruction: 'Make it more vivid and direct.' },
+  {
+    label: 'Continue',
+    instruction: 'Write the next paragraph that naturally follows where the text ends. Reply with only the new paragraph.',
+    kind: 'continue',
+  },
+  {
+    label: 'Suggest titles',
+    instruction: 'Suggest 5 titles for this post, one per line, with no numbering, quotes or extra text.',
+    kind: 'titles',
+    whole: true,
+  },
+];
 
 function slugify(s: string) {
   return s
@@ -52,6 +78,15 @@ export default function Editor({ initialSlug, initialRaw, initialSha, isNew }: P
   const [error, setError] = useState<string | null>(null);
   const [restorable, setRestorable] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+
+  // Writing assistant
+  const [aiOpen, setAiOpen] = useState(false);
+  const [aiInstruction, setAiInstruction] = useState('');
+  const [aiRequest, setAiRequest] = useState<AiRequest | null>(null);
+  const [aiResult, setAiResult] = useState<string | null>(null);
+  const [aiError, setAiError] = useState<string | null>(null);
+  const [aiPending, startAi] = useTransition();
+  const [selectionWords, setSelectionWords] = useState(0);
 
   const dirty = raw !== saved;
   const title = getField(fields, 'title') ?? '';
@@ -138,6 +173,83 @@ export default function Editor({ initialSlug, initialRaw, initialSha, isNew }: P
       setBody(value.slice(0, lineStart) + text + value.slice(e));
     }
   }, []);
+
+  /** Replaces a range of the text in a way the browser can undo. */
+  const replaceRange = useCallback((start: number, end: number, text: string) => {
+    const ta = textareaRef.current;
+    if (!ta) return;
+    ta.focus();
+    ta.setSelectionRange(start, end);
+    if (!document.execCommand('insertText', false, text)) {
+      setBody(ta.value.slice(0, start) + text + ta.value.slice(end));
+    }
+  }, []);
+
+  const trackSelection = () => {
+    const ta = textareaRef.current;
+    if (!ta) return;
+    const text = ta.value.slice(ta.selectionStart, ta.selectionEnd);
+    setSelectionWords(text.split(/\s+/).filter(Boolean).length);
+  };
+
+  // Keep the "Working on" label in step with however the selection changes.
+  useEffect(() => {
+    const onChange = () => {
+      if (document.activeElement === textareaRef.current) trackSelection();
+    };
+    document.addEventListener('selectionchange', onChange);
+    return () => document.removeEventListener('selectionchange', onChange);
+  });
+
+  const ask = (instruction: string, kind: AiRequest['kind'] = 'text', forceWhole = false) => {
+    const ta = textareaRef.current;
+    if (!ta || aiPending || !instruction.trim()) return;
+    const { selectionStart: start, selectionEnd: end, value } = ta;
+    const whole = forceWhole || start === end;
+    const request: AiRequest = {
+      start: whole ? 0 : start,
+      end: whole ? value.length : end,
+      original: whole ? value : value.slice(start, end),
+      whole,
+      kind,
+    };
+    if (kind === 'continue') {
+      // Continue from the cursor (or the end of the selection).
+      request.start = request.end = whole ? (start === end ? end : value.length) : end;
+    }
+    setAiRequest(request);
+    setAiResult(null);
+    setAiError(null);
+    startAi(async () => {
+      const res = await askNeon({
+        instruction,
+        target: kind === 'continue' ? value.slice(0, request.end) : request.original,
+        title,
+        post: value,
+      });
+      if (res.ok) setAiResult(res.text);
+      else setAiError(res.error);
+    });
+  };
+
+  const applyAi = (mode: 'replace' | 'insert') => {
+    const ta = textareaRef.current;
+    if (!ta || !aiRequest || aiResult === null) return;
+    if (mode === 'insert' || aiRequest.kind === 'continue') {
+      const at = aiRequest.end;
+      const before = ta.value.slice(0, at);
+      const sep = before.endsWith('\n\n') || at === 0 ? '' : before.endsWith('\n') ? '\n' : '\n\n';
+      replaceRange(at, at, sep + aiResult);
+    } else {
+      if (ta.value.slice(aiRequest.start, aiRequest.end) !== aiRequest.original) {
+        setAiError('The text changed since you asked, so it was not replaced. Ask again or copy the result.');
+        return;
+      }
+      replaceRange(aiRequest.start, aiRequest.end, aiResult);
+    }
+    setAiResult(null);
+    setAiRequest(null);
+  };
 
   const tools: { label: string; title: string; run: () => void }[] = [
     { label: 'H2', title: 'Heading', run: () => prefixLines('## ') },
@@ -327,12 +439,119 @@ export default function Editor({ initialSlug, initialRaw, initialSha, isNew }: P
                   {t.label}
                 </button>
               ))}
+              <button
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => setAiOpen((o) => !o)}
+                className={`ml-auto px-2 py-1 rounded ${aiOpen ? 'bg-foreground text-background' : 'hover:bg-muted'}`}
+              >
+                ✦ Ask Neon
+              </button>
             </div>
+            {aiOpen && (
+              <div className="font-sans text-sm border-b border-border px-3 py-3 space-y-2 bg-muted/40">
+                <div className="text-xs text-muted-foreground">
+                  Working on:{' '}
+                  {selectionWords > 0 ? `your selection (${selectionWords} words)` : 'the whole post (select text to narrow it)'}
+                </div>
+                <div className="flex flex-wrap gap-1">
+                  {QUICK_ACTIONS.map((a) => (
+                    <button
+                      key={a.label}
+                      disabled={aiPending}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => ask(a.instruction, a.kind, a.whole)}
+                      className="border border-border rounded px-2 py-1 text-xs hover:bg-background disabled:opacity-40"
+                    >
+                      {a.label}
+                    </button>
+                  ))}
+                </div>
+                <form
+                  className="flex gap-2"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    ask(aiInstruction);
+                  }}
+                >
+                  <input
+                    value={aiInstruction}
+                    onChange={(e) => setAiInstruction(e.target.value)}
+                    onMouseDown={() => trackSelection()}
+                    placeholder="Or tell Neon what to do, e.g. “add a concrete example”"
+                    className="flex-1 border border-border rounded px-2 py-1 bg-background text-sm"
+                  />
+                  <button
+                    type="submit"
+                    disabled={aiPending || !aiInstruction.trim()}
+                    className="rounded px-3 py-1 bg-foreground text-background disabled:opacity-40"
+                  >
+                    {aiPending ? 'Thinking…' : 'Ask'}
+                  </button>
+                </form>
+                {aiPending && <div className="text-xs text-muted-foreground">Neon is thinking… this can take up to a minute.</div>}
+                {aiError && <div className="text-xs text-red-600">{aiError}</div>}
+                {aiResult !== null && aiRequest && (
+                  <div className="border border-border rounded bg-background">
+                    {aiRequest.kind === 'titles' ? (
+                      <ul className="divide-y divide-border">
+                        {aiResult
+                          .split('\n')
+                          .map((l) => l.replace(/^[-*\d.\s]+/, '').replace(/^["“](.*)["”]$/, '$1').trim())
+                          .filter(Boolean)
+                          .map((t) => (
+                            <li key={t} className="flex items-center gap-2 px-3 py-1.5">
+                              <span className="flex-1">{t}</span>
+                              <button
+                                className="text-xs underline"
+                                onClick={() => {
+                                  updateField('title', t);
+                                  setAiResult(null);
+                                }}
+                              >
+                                Use
+                              </button>
+                            </li>
+                          ))}
+                      </ul>
+                    ) : (
+                      <pre className="whitespace-pre-wrap font-mono text-xs leading-relaxed p-3 max-h-64 overflow-y-auto">
+                        {aiResult}
+                      </pre>
+                    )}
+                    <div className="flex gap-3 border-t border-border px-3 py-1.5 text-xs">
+                      {aiRequest.kind === 'text' && (
+                        <button className="underline font-medium" onClick={() => applyAi('replace')}>
+                          Replace {aiRequest.whole ? 'whole post' : 'selection'}
+                        </button>
+                      )}
+                      {aiRequest.kind !== 'titles' && (
+                        <button className="underline" onClick={() => applyAi('insert')}>
+                          {aiRequest.kind === 'continue' ? 'Insert' : 'Insert below'}
+                        </button>
+                      )}
+                      <button className="underline" onClick={() => navigator.clipboard.writeText(aiResult)}>
+                        Copy
+                      </button>
+                      <button
+                        className="text-muted-foreground underline ml-auto"
+                        onClick={() => {
+                          setAiResult(null);
+                          setAiRequest(null);
+                        }}
+                      >
+                        Discard
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
             <textarea
               ref={textareaRef}
               value={body}
               onChange={(e) => setBody(e.target.value)}
               onScroll={syncScroll}
+              onSelect={trackSelection}
               spellCheck
               autoFocus
               placeholder="Start writing… (Markdown)"
