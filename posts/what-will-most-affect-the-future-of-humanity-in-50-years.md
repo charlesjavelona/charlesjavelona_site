@@ -24,6 +24,7 @@ This post is an introspection of what I view are the most important themes that 
 
   ├───────────┼───────────────┼───────────────┤
 Today       Choice          Choice         10 years
+
 ```
 Given the above picture - the question that would always be needed to be revisited is how do we always move towards the branch of good future. Otherwise - we would fall into the dark future. A great extreme example of this is could be about burning fossil fuel. Entire countries and industries that leaned toward burning fossil fuels contributed to a warmer earth. For every 1 degrees increase every few years - earth  lead us to an earth that we cannot go back to. If we don't create a sustainable path to energy consumption - earth could die.
 
