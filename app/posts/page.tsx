@@ -7,10 +7,11 @@ interface BlogPost {
   content: string;
   slug: string;
   draft: boolean;
+  unlisted: boolean;
 }
 
 export default async function BlogIndex() {
-  const posts = await getAllBlogPosts();
+  const posts = (await getAllBlogPosts()).filter((p) => !p.unlisted);
 
   return (
     <>

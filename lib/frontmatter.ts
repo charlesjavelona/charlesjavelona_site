@@ -49,6 +49,8 @@ export function postMeta(raw: string, slug: string) {
     title: getField(fields, 'title') || slug,
     date: getField(fields, 'date') || new Date().toISOString().split('T')[0],
     draft: getField(fields, 'draft') === 'true',
+    /** Live at its link, but left out of the Writing list and search engines. */
+    unlisted: getField(fields, 'unlisted') === 'true',
     body,
   };
 }

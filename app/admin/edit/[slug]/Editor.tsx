@@ -145,6 +145,10 @@ export default function Editor({ initialSlug, initialRaw, initialSha, isNew }: P
   const date = getField(fields, 'date') ?? '';
   const tag = getField(fields, 'tag') ?? '';
   const draft = getField(fields, 'draft') === 'true';
+  const unlisted = getField(fields, 'unlisted') === 'true';
+  const visibility = draft ? 'draft' : unlisted ? 'unlisted' : 'live';
+  const setVisibility = (v: string) =>
+    setFields((f) => setField(setField(f, 'draft', v === 'draft' ? 'true' : null), 'unlisted', v === 'unlisted' ? 'true' : null));
 
   const updateField = (key: string, value: string | null) => setFields((f) => setField(f, key, value));
 
@@ -208,11 +212,13 @@ export default function Editor({ initialSlug, initialRaw, initialSha, isNew }: P
       setStatus(
         draft
           ? `Saved ${new Date().toLocaleTimeString()} as a draft · hidden from the site`
+          : unlisted
+          ? `Saved ${new Date().toLocaleTimeString()} · live at its link in about a minute, not listed`
           : `Saved ${new Date().toLocaleTimeString()} · live on the site in about a minute`,
       );
       if (isNew) router.replace(`/admin/edit/${slug}`);
     });
-  }, [pending, dirty, raw, slug, sha, isNew, draft, backupKey, router]);
+  }, [pending, dirty, raw, slug, sha, isNew, draft, unlisted, backupKey, router]);
 
   // Markdown formatting that keeps the browser's undo history.
   const insert = useCallback((before: string, after = '', placeholder = '') => {
@@ -560,13 +566,17 @@ export default function Editor({ initialSlug, initialRaw, initialSha, isNew }: P
             className="w-28 bg-transparent border-b border-transparent focus:border-border outline-none py-1"
           />
         </label>
-        <label className="flex items-center gap-2 cursor-pointer select-none">
-          <input
-            type="checkbox"
-            checked={draft}
-            onChange={(e) => updateField('draft', e.target.checked ? 'true' : null)}
-          />
-          <span>Draft (hidden from site)</span>
+        <label className="flex items-center gap-2">
+          <span className="text-muted-foreground">Visibility</span>
+          <select
+            value={visibility}
+            onChange={(e) => setVisibility(e.target.value)}
+            className="border border-border rounded px-2 py-1 bg-background"
+          >
+            <option value="live">Live: listed on the site</option>
+            <option value="unlisted">Unlisted: only people with the link</option>
+            <option value="draft">Draft: hidden from everyone</option>
+          </select>
         </label>
       </div>
 

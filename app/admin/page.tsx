@@ -10,7 +10,7 @@ export default async function AdminHome() {
   } catch (e) {
     // Fall back to bare names rather than a broken page.
     console.error('[admin] post summaries failed', e);
-    posts = (await listPosts()).map((slug) => ({ slug, title: slug, date: '', draft: false, savedAt: null }));
+    posts = (await listPosts()).map((slug) => ({ slug, title: slug, date: '', draft: false, unlisted: false, savedAt: null }));
   }
 
   return (

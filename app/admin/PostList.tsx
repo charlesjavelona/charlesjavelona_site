@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import type { PostSummary } from '@/lib/postStore';
 
-type Filter = 'all' | 'live' | 'draft';
+type Filter = 'all' | 'live' | 'unlisted' | 'draft';
+
+const state = (p: PostSummary) => (p.draft ? 'draft' : p.unlisted ? 'unlisted' : 'live');
 type Sort = 'saved' | 'date' | 'title';
 
 function ago(iso: string | null): string {
@@ -24,14 +26,15 @@ export default function PostList({ posts }: { posts: PostSummary[] }) {
 
   const counts = {
     all: posts.length,
-    live: posts.filter((p) => !p.draft).length,
-    draft: posts.filter((p) => p.draft).length,
+    live: posts.filter((p) => state(p) === 'live').length,
+    unlisted: posts.filter((p) => state(p) === 'unlisted').length,
+    draft: posts.filter((p) => state(p) === 'draft').length,
   };
 
   const shown = useMemo(() => {
     const needle = q.trim().toLowerCase();
     return posts
-      .filter((p) => (filter === 'all' ? true : filter === 'draft' ? p.draft : !p.draft))
+      .filter((p) => filter === 'all' || state(p) === filter)
       .filter((p) => !needle || p.title.toLowerCase().includes(needle) || p.slug.includes(needle))
       .sort((a, b) => {
         if (sort === 'title') return a.title.localeCompare(b.title);
@@ -55,6 +58,7 @@ export default function PostList({ posts }: { posts: PostSummary[] }) {
         <div className="flex border border-border rounded p-0.5">
           {tab('all', 'All')}
           {tab('live', 'Live')}
+          {tab('unlisted', 'Unlisted')}
           {tab('draft', 'Drafts')}
         </div>
         <input
@@ -89,10 +93,15 @@ export default function PostList({ posts }: { posts: PostSummary[] }) {
               >
                 <span
                   className={`text-xs rounded px-1.5 py-0.5 shrink-0 ${
-                    p.draft ? 'bg-amber-100 text-amber-900' : 'bg-green-100 text-green-900'
+                    {
+                      live: 'bg-green-100 text-green-900',
+                      unlisted: 'bg-sky-100 text-sky-900',
+                      draft: 'bg-amber-100 text-amber-900',
+                    }[state(p)]
                   }`}
+                  title={p.unlisted && !p.draft ? 'Live at its link, hidden from the Writing list' : undefined}
                 >
-                  {p.draft ? 'Draft' : 'Live'}
+                  {{ live: 'Live', unlisted: 'Unlisted', draft: 'Draft' }[state(p)]}
                 </span>
                 <span className="flex-1 min-w-[12rem]">{p.title}</span>
                 <span className="text-xs text-muted-foreground w-24">{p.date}</span>
