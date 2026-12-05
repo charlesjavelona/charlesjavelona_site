@@ -89,3 +89,21 @@ Tech	What's the tool?	Automated turret	Automated turrets, drones, robotic system
 Capability	What's now possible?	Shoot down drones and humans without a soldier	Lethal force without risking your own soldiers
 Systemic shift	How does the domain restructure?	Fewer soldiers hurt	Military power depends on manufacturing scale and software, not troop numbers
 Second order	What changes for humanity?	Humans no longer used for war	When war costs fewer of your own lives, it gets politically easier to start, and the people still at risk are civilians
+
+--
+--
+
+This 4-step approach is stronger for **drafting** than the 3-part template above it. Splitting **Tech** and **Capability** forces you to spell out what the tool actually unlocks before jumping to big-picture consequences—which is where early drafts usually get vague.
+
+Here it is cleaned up as a reference table:
+
+| Step | Question it answers | Your version | Stronger version |
+| :--- | :--- | :--- | :--- |
+| **Tech** | What's the tool? | Automated turret | Automated turrets, drones, robotic systems |
+| **Capability** | What's now possible? | Shoot down drones and humans without a soldier | Lethal force without risking your own soldiers |
+| **Systemic shift** | How does the domain restructure? | Fewer soldiers hurt | Military power depends on manufacturing scale and software, not troop numbers |
+| **Second order** | What changes for humanity? | Humans no longer used for war | When war costs fewer of your own lives, it gets politically easier to start, and the people still at risk are civilians |
+
+**How to get the most out of it:**
+* **Use it as a scratchpad, not a rigid sentence formula.** Run your shorter entries—like **AI chemistry**, **Computing shift**, and **AI cyberwarfare**—through all four rows, since right now they stop at Step 1 or 2.
+* **Compress for the final post.** Once the thinking is sharp, fold **Tech + Capability** into a single opening clause so your published bullets stay tight and readable rather than repetitive.
