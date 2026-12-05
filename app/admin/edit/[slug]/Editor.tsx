@@ -59,6 +59,8 @@ function slugify(s: string) {
     .replace(/^-+|-+$/g, '');
 }
 
+const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
 export default function Editor({ initialSlug, initialRaw, initialSha, isNew }: Props) {
   const router = useRouter();
   const backupKey = `admin-draft:${initialSlug || 'new'}`;
@@ -127,7 +129,19 @@ export default function Editor({ initialSlug, initialRaw, initialSha, isNew }: P
   }, [title, slugTouched]);
 
   const save = useCallback(() => {
-    if (pending || !slug) return;
+    if (pending) return;
+    if (!dirty && !isNew) {
+      setStatus('No changes since the last save');
+      return;
+    }
+    if (!slug) {
+      setError('Give the post a title (or a URL name) before saving.');
+      return;
+    }
+    if (!SLUG_PATTERN.test(slug)) {
+      setError('The URL name can only use lowercase letters, numbers and dashes.');
+      return;
+    }
     setError(null);
     setStatus('Saving…');
     const content = raw;
@@ -141,10 +155,14 @@ export default function Editor({ initialSlug, initialRaw, initialSha, isNew }: P
       setSha(res.sha);
       setSaved(content);
       localStorage.removeItem(backupKey);
-      setStatus(`Saved ${new Date().toLocaleTimeString()} · on the site in about a minute`);
+      setStatus(
+        draft
+          ? `Saved ${new Date().toLocaleTimeString()} as a draft · hidden from the site`
+          : `Saved ${new Date().toLocaleTimeString()} · live on the site in about a minute`,
+      );
       if (isNew) router.replace(`/admin/edit/${slug}`);
     });
-  }, [pending, raw, slug, sha, isNew, backupKey, router]);
+  }, [pending, dirty, raw, slug, sha, isNew, draft, backupKey, router]);
 
   // Markdown formatting that keeps the browser's undo history.
   const insert = useCallback((before: string, after = '', placeholder = '') => {
@@ -350,10 +368,13 @@ export default function Editor({ initialSlug, initialRaw, initialSha, isNew }: P
           )}
           <button
             onClick={save}
-            disabled={pending || (!dirty && !isNew) || !slug}
-            className="rounded px-4 py-1.5 bg-foreground text-background disabled:opacity-40"
+            disabled={pending}
+            title="Save (⌘S)"
+            className={`rounded px-4 py-1.5 ${
+              dirty || isNew ? 'bg-foreground text-background' : 'border border-border text-muted-foreground'
+            } disabled:opacity-60`}
           >
-            {pending ? 'Saving…' : 'Save'}
+            {pending ? 'Saving…' : dirty || isNew ? (draft ? 'Save draft' : 'Save & publish') : 'Saved ✓'}
           </button>
         </div>
       </header>
@@ -396,6 +417,15 @@ export default function Editor({ initialSlug, initialRaw, initialSha, isNew }: P
           <span>Draft (hidden from site)</span>
         </label>
       </div>
+
+      {error && (
+        <div className="font-sans text-sm border-b border-red-300 bg-red-50 text-red-800 px-4 py-2 flex gap-3 items-center">
+          <span>{error}</span>
+          <button className="ml-auto underline" onClick={() => setError(null)}>
+            Dismiss
+          </button>
+        </div>
+      )}
 
       {restorable && (
         <div className="font-sans text-sm border-b border-border px-4 py-2 flex gap-3 items-center bg-muted">
@@ -578,7 +608,6 @@ export default function Editor({ initialSlug, initialRaw, initialSha, isNew }: P
         </span>
         <span>{dirty ? 'Unsaved changes' : 'All changes saved'}</span>
         {status && <span>{status}</span>}
-        {error && <span className="text-red-600">{error}</span>}
         <span className="ml-auto">⌘S save · ⌘B bold · ⌘I italic · ⌘K link</span>
       </footer>
     </div>

@@ -36,6 +36,14 @@ export async function generate(input: string): Promise<string> {
   if (!res.ok) {
     const detail = await res.text().catch(() => '');
     console.error('[gemini] request failed', res.status, detail.slice(0, 500));
+    if (/API_KEY_INVALID|API key not valid/.test(detail)) {
+      throw new Error(
+        'Google says the API key is not valid. Replace GEMINI_API_KEY in Vercel with a key from aistudio.google.com/apikey, then redeploy.',
+      );
+    }
+    if (/billing|free tier|FAILED_PRECONDITION/i.test(detail)) {
+      throw new Error('This Google project needs billing turned on to use Gemini 4 Neon.');
+    }
     if (res.status === 400 || res.status === 403) {
       throw new Error(`Google rejected the request (${res.status}). Check the API key is valid and on a paid-tier project.`);
     }

@@ -4,6 +4,7 @@
 import 'server-only';
 import fs from 'fs/promises';
 import path from 'path';
+import { postMeta } from './frontmatter';
 
 const REPO = process.env.GITHUB_REPO || 'charlesjavelona/charlesjavelona_site';
 const BRANCH = process.env.GITHUB_BRANCH || 'main';
@@ -92,4 +93,74 @@ export async function writePost(
   }
   await fs.writeFile(path.join(process.cwd(), DIR, `${slug}.md`), raw, 'utf8');
   return null;
+}
+
+export type PostSummary = {
+  slug: string;
+  title: string;
+  date: string;
+  draft: boolean;
+  /** When the file was last saved (last commit, or file time locally). */
+  savedAt: string | null;
+};
+
+/** Every post with its title, status and last-saved time, in one GitHub request. */
+export async function listPostSummaries(): Promise<PostSummary[]> {
+  if (viaGitHub()) {
+    const [owner, name] = REPO.split('/');
+    const slugs = await listPosts();
+    const history = slugs
+      .map(
+        (s, i) =>
+          `h${i}: history(first: 1, path: ${JSON.stringify(`${DIR}/${s}.md`)}) { nodes { committedDate } }`,
+      )
+      .join('\n');
+    const query = `query($owner: String!, $name: String!, $tree: String!, $branch: String!) {
+      repository(owner: $owner, name: $name) {
+        tree: object(expression: $tree) { ... on Tree { entries { name object { ... on Blob { text } } } } }
+        ref: object(expression: $branch) { ... on Commit { ${history} } }
+      }
+    }`;
+    const res = await fetch('https://api.github.com/graphql', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${process.env.GITHUB_TOKEN}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        query,
+        variables: { owner, name, tree: `${BRANCH}:${DIR}`, branch: BRANCH },
+      }),
+      cache: 'no-store',
+    });
+    const json = await res.json();
+    if (!res.ok || json.errors) {
+      console.error('[postStore] GitHub summary failed', res.status, JSON.stringify(json.errors ?? '').slice(0, 300));
+      throw new Error(`GitHub list failed: ${res.status}`);
+    }
+    const repo = json.data.repository;
+    const texts = new Map<string, string>(
+      (repo.tree?.entries ?? []).map((e: { name: string; object: { text?: string } }) => [
+        e.name,
+        e.object?.text ?? '',
+      ]),
+    );
+    return slugs.map((slug, i) => {
+      const meta = postMeta(texts.get(`${slug}.md`) ?? '', slug);
+      return {
+        slug,
+        title: meta.title,
+        date: meta.date,
+        draft: meta.draft,
+        savedAt: repo.ref?.[`h${i}`]?.nodes?.[0]?.committedDate ?? null,
+      };
+    });
+  }
+  const dir = path.join(process.cwd(), DIR);
+  const slugs = await listPosts();
+  return Promise.all(
+    slugs.map(async (slug) => {
+      const file = path.join(dir, `${slug}.md`);
+      const [raw, stat] = await Promise.all([fs.readFile(file, 'utf8'), fs.stat(file)]);
+      const meta = postMeta(raw, slug);
+      return { slug, title: meta.title, date: meta.date, draft: meta.draft, savedAt: stat.mtime.toISOString() };
+    }),
+  );
 }

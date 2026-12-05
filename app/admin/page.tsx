@@ -1,16 +1,24 @@
 import Link from 'next/link';
-import { listPosts } from '@/lib/postStore';
+import { listPostSummaries, listPosts, type PostSummary } from '@/lib/postStore';
 import { logout } from './actions';
+import PostList from './PostList';
 
 export default async function AdminHome() {
-  const slugs = (await listPosts()).sort();
+  let posts: PostSummary[];
+  try {
+    posts = await listPostSummaries();
+  } catch (e) {
+    // Fall back to bare names rather than a broken page.
+    console.error('[admin] post summaries failed', e);
+    posts = (await listPosts()).map((slug) => ({ slug, title: slug, date: '', draft: false, savedAt: null }));
+  }
 
   return (
-    <>
-      <div className="flex items-center justify-between mb-8">
+    <div className="font-sans">
+      <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-normal">Editor</h1>
         <div className="flex gap-3 text-sm">
-          <Link href="/admin/edit/new" className="border border-border rounded px-3 py-1.5 hover:bg-muted">
+          <Link href="/admin/edit/new" className="rounded px-3 py-1.5 bg-foreground text-background">
             New post
           </Link>
           <form action={logout}>
@@ -18,15 +26,7 @@ export default async function AdminHome() {
           </form>
         </div>
       </div>
-      <ul className="space-y-2">
-        {slugs.map((slug) => (
-          <li key={slug}>
-            <Link href={`/admin/edit/${slug}`} className="hover:underline">
-              {slug}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </>
+      <PostList posts={posts} />
+    </div>
   );
 }
