@@ -1,7 +1,7 @@
 ---
 title: What will most affect the future of humanity in 50 years
 date: 2026-12-05
-draft: true
+tag: humanity
 ---
 
 This post is an introspection of what will affect humanity in 50 years. Gradually - I will explain further as to why I think that way. The general themes are below followed by the expansion of each themes.
