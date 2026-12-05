@@ -37,6 +37,10 @@ This post is an introspection of what will affect humanity in 50 years. Graduall
 1.) **Physical AI:** New architectures automate the movement of bits and atoms across manufacturing and logistics. Over 50 years, this drives down the cost of physical goods while displacing blue-collar labour at scale.
 
 
+## Biotech/Lifespan
+
+1. ** Stem cell generation ** - Stem cell generation of body organs will enable us to replace body organs or use it for drug research. Society can get new drug treatments faster and or replace damage/old organs. Humans can live longer. 
+
 ## Transportation
 
 1.) **Autonomy:** Once regulatory friction is cleared, city and middle-mile autonomy becomes the default. Over decades, this reshapes how cities are designed, reducing the need for personal car ownership and urban parking.
