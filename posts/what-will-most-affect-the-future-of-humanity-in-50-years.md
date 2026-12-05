@@ -81,3 +81,11 @@ This post is an introspection of what will affect humanity in 50 years. Graduall
 * **Autonomy:**
   * *Mechanism:* Once regulatory friction is cleared, city and middle-mile autonomy becomes the default.
   * *Systemic shift + Human consequence:* Over decades, this reshapes how cities are designed, reducing the need for personal car ownership and urban parking.
+
+--
+--
+Step	Question it answers	Your version	Stronger version
+Tech	What's the tool?	Automated turret	Automated turrets, drones, robotic systems
+Capability	What's now possible?	Shoot down drones and humans without a soldier	Lethal force without risking your own soldiers
+Systemic shift	How does the domain restructure?	Fewer soldiers hurt	Military power depends on manufacturing scale and software, not troop numbers
+Second order	What changes for humanity?	Humans no longer used for war	When war costs fewer of your own lives, it gets politically easier to start, and the people still at risk are civilians
