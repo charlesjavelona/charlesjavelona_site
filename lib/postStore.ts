@@ -87,7 +87,20 @@ export async function writePost(
     if (res.status === 409 || res.status === 422) {
       throw new Error('This post changed somewhere else since you opened it. Reload before saving.');
     }
-    if (!res.ok) throw new Error(`GitHub save failed: ${res.status}`);
+    if (!res.ok) {
+      const detail = await res.text().catch(() => '');
+      console.error('[postStore] GitHub save failed', res.status, detail.slice(0, 500));
+      if (res.status === 401) {
+        throw new Error('GitHub save failed (401): GITHUB_TOKEN is expired or wrong. Make a new token and update it in Vercel.');
+      }
+      if (res.status === 403 || res.status === 404) {
+        throw new Error(
+          `GitHub save failed (${res.status}): GITHUB_TOKEN can read the repo but not write to it. ` +
+            `Give the token "Contents: Read and write" on ${REPO}, then update it in Vercel and redeploy.`,
+        );
+      }
+      throw new Error(`GitHub save failed (${res.status}). Try again.`);
+    }
     const data: { content: { sha: string } } = await res.json();
     return data.content.sha;
   }
