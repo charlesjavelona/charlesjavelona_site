@@ -24,8 +24,13 @@ export async function generate(input: string): Promise<string> {
       store: false, // don't keep drafts on Google's side
       generation_config: { thinking_level: 'medium' },
     }),
-    signal: AbortSignal.timeout(110_000),
+    signal: AbortSignal.timeout(55_000), // under the 60s function limit
     cache: 'no-store',
+  }).catch((e) => {
+    if (e?.name === 'TimeoutError') {
+      throw new Error('Neon took too long (over 55 seconds). Try a shorter selection.');
+    }
+    throw e;
   });
 
   if (!res.ok) {

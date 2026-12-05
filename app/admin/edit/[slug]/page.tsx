@@ -3,7 +3,7 @@ import { readPost } from '@/lib/postStore';
 import Editor from './Editor';
 
 // Gives the writing assistant time to answer.
-export const maxDuration = 120;
+export const maxDuration = 60; // the Vercel Hobby plan maximum
 
 const NEW_TEMPLATE = (date: string) => `---
 title:

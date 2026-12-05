@@ -488,7 +488,7 @@ export default function Editor({ initialSlug, initialRaw, initialSha, isNew }: P
                     {aiPending ? 'Thinking…' : 'Ask'}
                   </button>
                 </form>
-                {aiPending && <div className="text-xs text-muted-foreground">Neon is thinking… this can take up to a minute.</div>}
+                {aiPending && <div className="text-xs text-muted-foreground">Neon is thinking… usually 5–30 seconds.</div>}
                 {aiError && <div className="text-xs text-red-600">{aiError}</div>}
                 {aiResult !== null && aiRequest && (
                   <div className="border border-border rounded bg-background">
