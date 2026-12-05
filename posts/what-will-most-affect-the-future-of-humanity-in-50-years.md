@@ -4,25 +4,48 @@ date: 2026-12-05
 draft: true
 ---
 
-This post is an introspection of where the world looks like in 50 years based on technological progress, formatted as a numbered listicle in 5 year jumps. Gradually - I will explain further as to why I think that way. The general theme is AI, robotics, quantum, increasing life spans(gene editing, etc...), space exploration
+This post is an introspection of what will affect humanity in 50 years. Gradually - I will explain further as to why I think that way. The general themes are below followed by the expansion of each themes.
 
-
-
-## 2027 - 2032
-1.) Commercialized space missions to land on the moon and attempt to terraform
-
-2.) AI white collar labour: Generative and discriminative tokens replaces a large part of repetetive work with a combination of transformer and decision models.
+## Themes
+1.) AI
  
-3.) Physical AI( Manufacturing and logistic labour replaces a large part of repetetive work using new architectures and techniques to produce and move bits and atoms.
+2.) Robotics
 
-4.) AI chemistry: Acceleration of research and testing through new model architecutres combined with robotics.
+3.) Biotech/Lifespan
 
-5.) Autonomy: City and middle mile autonomy achieved - but maybe stopped by regulators.
+4.) Quantum
 
-6.) R&D improvements on human brain dish replacing many AI architectures.
+5.) Space
 
-7.) Slight improvements on quantum memory through labs.
+6.) Transportation
+
+7.) Military
 
 
-## 2033 - 2038
-1.) 
+## AI
+
+1.) **AI white collar labour:** Transformer and decision models replaces a large part of repetitive cognitive work, forcing a generational rethink of education, careers, and how people find purpose outside of traditional jobs.
+ 
+2.) **AI chemistry:** Acceleration of research and testing through new model architectures combined with robotics.
+
+3.) **Computing shift**: From computing to biological systems such as neuromorphic computing or brain neurons.
+
+
+
+## Robotics
+
+1.) **Physical AI:** New architectures automate the movement of bits and atoms across manufacturing and logistics. Over 50 years, this drives down the cost of physical goods while displacing blue-collar labour at scale.
+
+
+## Transportation
+
+1.) **Autonomy:** Once regulatory friction is cleared, city and middle-mile autonomy becomes the default. Over decades, this reshapes how cities are designed, reducing the need for personal car ownership and urban parking.
+
+
+
+## Military
+
+1.) **Autonomous warfare:** Unmanned drones and robotic systems replace human presence on the battlefield, shifting combat to software and hardware scale—and potentially lowering the political barrier to starting conflicts when fewer human soldiers are put at risk.
+
+2.) **AI cyberwarfare:** Automated offense and defense operating at machine speed, targeting digital and physical infrastructure.
+
