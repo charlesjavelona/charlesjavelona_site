@@ -49,3 +49,35 @@ This post is an introspection of what will affect humanity in 50 years. Graduall
 
 2.) **AI cyberwarfare:** Automated offense and defense operating at machine speed, targeting digital and physical infrastructure.
 
+
+--
+--
+
+### The Template
+
+**[Topic]:** [The technology or mechanism] + [what it replaces, automates, or unlocks], [the systemic shift it causes]—and [the second-order consequence for humanity over decades].
+
+### The 3 Parts
+
+1. **The mechanism (What changes):** Name the specific tech or shift and what it directly displaces.
+2. **The systemic shift (How the domain changes):** Explain the immediate structural or economic change in that industry.
+3. **The human consequence (Why it matters in 50 years):** Zoom out to the second-order effect on society, politics, cities, or daily life.
+
+### How Your Aligned Examples Fit It
+
+* **Autonomous warfare:**
+  * *Mechanism:* Unmanned drones and robotic systems replace human presence on the battlefield,
+  * *Systemic shift:* shifting combat to software and hardware scale—
+  * *Human consequence:* and potentially lowering the political barrier to starting conflicts when fewer human soldiers are put at risk.
+
+* **AI white collar labour:**
+  * *Mechanism:* Transformer and decision models replace a large part of repetitive cognitive work,
+  * *Human consequence:* forcing a generational rethink of education, careers, and how people find purpose outside of traditional jobs.
+
+* **Physical AI:**
+  * *Mechanism:* New architectures automate the movement of bits and atoms across manufacturing and logistics.
+  * *Systemic shift + Human consequence:* Over 50 years, this drives down the cost of physical goods while displacing blue-collar labour at scale.
+
+* **Autonomy:**
+  * *Mechanism:* Once regulatory friction is cleared, city and middle-mile autonomy becomes the default.
+  * *Systemic shift + Human consequence:* Over decades, this reshapes how cities are designed, reducing the need for personal car ownership and urban parking.
