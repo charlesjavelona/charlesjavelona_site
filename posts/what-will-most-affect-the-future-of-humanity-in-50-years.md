@@ -39,7 +39,7 @@ This post is an introspection of what will affect humanity in 50 years. Graduall
 
 ## Biotech/Lifespan
 
-1. ** Stem cell generation ** - Stem cell generation of body organs will enable us to replace body organs or use it for drug research. Society can get new drug treatments faster and or replace damage/old organs. Humans can live longer. 
+1. ** Stem cell generation ** - Stem cell generation of body organs will enable us to replace body organs or use it for drug research. organ transplant waitlists could disappear, and drug testing could move from animals to lab-grown human tissue, which is more accurate and faster.Humans can live longer. 
 
 ## Transportation
 
