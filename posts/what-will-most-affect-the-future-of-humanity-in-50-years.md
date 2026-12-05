@@ -1,13 +1,12 @@
 ---
-title: What will most affect the future of humanity in 50 years
+title: What will most affect the future of humanity in 10 years
 date: 2026-12-05
 tag: humanity
 ---
 
-This post is an introspection of what I view as what is are important themes that would affect the future in a positive way. With the important caveat that the future of us as humans.
+This post is an introspection of what I view are the most important themes that would affect the future of humanity. One framework to think about this as a tree topology where a series of branches that either move towards a good or bad future. This is where I want to spend time on to choose good quests.
 
-`code`
-
+```text
                                               ╭── Good future
                               ╭───────────────┤
               ╭───────────────┤               ╰── ·
@@ -24,9 +23,19 @@ This post is an introspection of what I view as what is are important themes tha
 
 
   ├───────────┼───────────────┼───────────────┤
-Today       Choice          Choice         50 years
+Today       Choice          Choice         10 years
+```
+Given the above picture - the question that would always be needed to be revisited is how do we always move towards the branch of good future. Otherwise - we would fall into the dark future. A great extreme example of this is could be about burning fossil fuel. Entire countries and industries that leaned toward burning fossil fuels contributed to a warmer earth. For every 1 degrees increase every few years - earth  lead us to an earth that we cannot go back to. If we don't create a sustainable path to energy consumption - earth could die.
 
-`code`
+Before looking at the technologies that will shape the next decade - let's name dark branches to avoid.
+
+## Dark Futures We should Be Avoiding:
+- Retirees not want to work in manufacturing -> No capacity to produce. Self sustaining
+- 
+
+---
+
+
 
 
 1.) AI
