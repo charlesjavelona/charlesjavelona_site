@@ -10,6 +10,10 @@ const nextConfig = {
     ],
   },
   reactStrictMode: true,
+  experimental: {
+    // Room for image uploads from the editor (Vercel caps requests at 4.5 MB).
+    serverActions: { bodySizeLimit: '4.5mb' },
+  },
   swcMinify: true,
 }
 

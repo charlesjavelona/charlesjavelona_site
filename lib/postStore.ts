@@ -177,3 +177,53 @@ export async function listPostSummaries(): Promise<PostSummary[]> {
     }),
   );
 }
+
+export const IMAGE_TYPES: Record<string, string> = {
+  'image/png': 'png',
+  'image/jpeg': 'jpg',
+  'image/gif': 'gif',
+  'image/webp': 'webp',
+  'image/avif': 'avif',
+};
+
+/**
+ * Saves an image under public/images/posts/<slug>/ and returns its public URL.
+ * On Vercel it is committed to the repo, so it is served after the next deploy.
+ */
+export async function writeImage(slug: string, baseName: string, type: string, base64: string): Promise<string> {
+  if (!SLUG_RE.test(slug)) throw new Error('Invalid slug');
+  const ext = IMAGE_TYPES[type];
+  if (!ext) throw new Error('Only PNG, JPEG, GIF, WebP or AVIF images can be uploaded.');
+  const safe =
+    baseName
+      .toLowerCase()
+      .replace(/\.[a-z0-9]+$/, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')
+      .slice(0, 40) || 'image';
+  const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
+  const rel = `images/posts/${slug}/${stamp}-${safe}.${ext}`;
+
+  if (viaGitHub()) {
+    const res = await fetch(`https://api.github.com/repos/${REPO}/contents/public/${rel}`, {
+      method: 'PUT',
+      headers: {
+        Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
+        Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+      },
+      body: JSON.stringify({ message: `Add image for post: ${slug}`, content: base64, branch: BRANCH }),
+      cache: 'no-store',
+    });
+    if (!res.ok) {
+      const detail = await res.text().catch(() => '');
+      console.error('[postStore] GitHub image upload failed', res.status, detail.slice(0, 500));
+      throw new Error(`Image upload to GitHub failed (${res.status}). Try again.`);
+    }
+  } else {
+    const file = path.join(process.cwd(), 'public', rel);
+    await fs.mkdir(path.dirname(file), { recursive: true });
+    await fs.writeFile(file, Buffer.from(base64, 'base64'));
+  }
+  return `/${rel}`;
+}

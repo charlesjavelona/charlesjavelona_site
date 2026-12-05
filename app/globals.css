@@ -147,3 +147,20 @@
 .prose .table-wrapper {
   @apply overflow-x-auto -mx-4 px-4;
 }
+
+/* Code blocks and ASCII diagrams: keep every space and line up columns. */
+.prose pre {
+  @apply my-6 overflow-x-auto rounded border border-border bg-muted/40 p-4 text-[13px];
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  line-height: 1.25;
+  white-space: pre;
+  tab-size: 4;
+}
+.prose pre code {
+  font-family: inherit;
+  white-space: inherit;
+}
+.prose :not(pre) > code {
+  @apply rounded bg-muted px-1 py-0.5 text-[0.9em];
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}

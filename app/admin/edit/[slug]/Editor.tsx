@@ -14,7 +14,7 @@ import Link from 'next/link';
 import { marked } from 'marked';
 import PostArticle from '@/components/PostArticle';
 import { type Fields, getField, joinPost, setField, splitPost } from '@/lib/frontmatter';
-import { askNeon, savePost } from '../../actions';
+import { askNeon, savePost, uploadImage } from '../../actions';
 
 type Props = {
   initialSlug: string;
@@ -61,6 +61,50 @@ function slugify(s: string) {
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
+const IMAGE_MIME = ['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/avif'];
+const MAX_IMAGE_BYTES = 3_000_000; // fits Vercel's 4.5 MB request limit once base64-encoded
+
+/** Shrinks large photos so they upload quickly and fit the request limit. */
+async function prepareImage(file: File): Promise<{ type: string; base64: string }> {
+  let blob: Blob = file;
+  if (file.size > MAX_IMAGE_BYTES && file.type !== 'image/gif') {
+    const bmp = await createImageBitmap(file);
+    for (const width of [2000, 1600, 1200]) {
+      const scale = Math.min(1, width / bmp.width);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(bmp.width * scale);
+      canvas.height = Math.round(bmp.height * scale);
+      canvas.getContext('2d')!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+      blob = await new Promise<Blob>((resolve, reject) =>
+        canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not shrink the image.'))), 'image/webp', 0.85),
+      );
+      if (blob.size <= MAX_IMAGE_BYTES) break;
+    }
+  }
+  if (blob.size > MAX_IMAGE_BYTES) throw new Error('That image is too large, even after shrinking.');
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return { type: blob.type || file.type, base64: btoa(binary) };
+}
+
+/** Box-drawing characters, or several lines with runs of spaces used for alignment. */
+function looksLikeDiagram(text: string): boolean {
+  const lines = text.split('\n');
+  if (lines.length < 2) return false;
+  if (/[─-▟]/.test(text)) return true;
+  return lines.filter((l) => /\S {3,}\S/.test(l) || /^ {4,}\S/.test(l)).length >= 2;
+}
+
+function insideFence(value: string, pos: number): boolean {
+  return (value.slice(0, pos).match(/^```/gm) ?? []).length % 2 === 1;
+}
+
+const fence = (text: string) => '```text\n' + text.replace(/\n+$/, '') + '\n```';
+
+
 export default function Editor({ initialSlug, initialRaw, initialSha, isNew }: Props) {
   const router = useRouter();
   const backupKey = `admin-draft:${initialSlug || 'new'}`;
@@ -89,6 +133,12 @@ export default function Editor({ initialSlug, initialRaw, initialSha, isNew }: P
   const [aiError, setAiError] = useState<string | null>(null);
   const [aiPending, startAi] = useTransition();
   const [selectionWords, setSelectionWords] = useState(0);
+
+  // Images: uploads in flight, and local copies to preview before the site redeploys.
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(0);
+  const localImages = useRef(new Map<string, string>());
+  const [imageVersion, setImageVersion] = useState(0);
 
   const dirty = raw !== saved;
   const title = getField(fields, 'title') ?? '';
@@ -203,6 +253,101 @@ export default function Editor({ initialSlug, initialRaw, initialSha, isNew }: P
     }
   }, []);
 
+  /** Inserts text at the cursor as its own paragraph. */
+  const insertBlock = useCallback(
+    (text: string) => {
+      const ta = textareaRef.current;
+      if (!ta) {
+        setBody((b) => `${b.replace(/\n*$/, '')}\n\n${text}\n`);
+        return;
+      }
+      const { selectionStart: s, selectionEnd: e, value } = ta;
+      const before = value.slice(0, s);
+      const sep = s === 0 || before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n';
+      const rest = value.slice(e);
+      const after = rest === '' || rest.startsWith('\n\n') ? '\n' : rest.startsWith('\n') ? '\n' : '\n\n';
+      replaceRange(s, e, sep + text + after);
+    },
+    [replaceRange],
+  );
+
+  /** Swaps one piece of text for another without moving the writer's cursor. */
+  const swapText = useCallback(
+    (from: string, to: string) => {
+      const ta = textareaRef.current;
+      if (!ta) {
+        setBody((b) => b.replace(from, to));
+        return;
+      }
+      const i = ta.value.indexOf(from);
+      if (i < 0) return;
+      const { selectionStart: s, selectionEnd: e } = ta;
+      const hadFocus = document.activeElement === ta;
+      const shift = (p: number) => (p <= i ? p : p >= i + from.length ? p + to.length - from.length : i + to.length);
+      replaceRange(i, i + from.length, to);
+      ta.setSelectionRange(shift(s), shift(e));
+      if (!hadFocus) ta.blur();
+    },
+    [replaceRange],
+  );
+
+  const uploadFiles = async (files: File[]) => {
+    const images = files.filter((f) => IMAGE_MIME.includes(f.type));
+    if (!images.length) {
+      setError('Only PNG, JPEG, GIF, WebP or AVIF images can be added.');
+      return;
+    }
+    if (!slug || !SLUG_PATTERN.test(slug)) {
+      setError('Give the post a title (or a URL name) before adding images.');
+      return;
+    }
+    setError(null);
+    for (const file of images) {
+      const alt = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim() || 'image';
+      const placeholder = `![Uploading ${alt}…](uploading-${Date.now()}-${Math.random().toString(36).slice(2, 7)})`;
+      insertBlock(placeholder);
+      setUploading((n) => n + 1);
+      try {
+        const prepared = await prepareImage(file);
+        const res = await uploadImage({ slug, name: file.name, ...prepared });
+        if (!res.ok) throw new Error(res.error);
+        localImages.current.set(res.url, URL.createObjectURL(file));
+        setImageVersion((v) => v + 1);
+        swapText(placeholder, `![${alt}](${res.url})`);
+        setStatus('Image uploaded · it is on the live site in about a minute');
+      } catch (e) {
+        swapText(placeholder, '');
+        setError(e instanceof Error ? e.message : 'Image upload failed.');
+      } finally {
+        setUploading((n) => n - 1);
+      }
+    }
+  };
+
+  const wrapDiagram = () => {
+    const ta = textareaRef.current;
+    if (!ta) return;
+    const { selectionStart: s, value } = ta;
+    const atLineStart = s === 0 || value[s - 1] === '\n';
+    insert(`${atLineStart ? '' : '\n'}\`\`\`text\n`, '\n\`\`\`\n', 'paste or draw your diagram here');
+  };
+
+  const onPaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    const files = Array.from(e.clipboardData.files);
+    if (files.some((f) => f.type.startsWith('image/'))) {
+      e.preventDefault();
+      void uploadFiles(files);
+      return;
+    }
+    const text = e.clipboardData.getData('text/plain');
+    const ta = e.currentTarget;
+    if (looksLikeDiagram(text) && !insideFence(ta.value, ta.selectionStart)) {
+      e.preventDefault();
+      insertBlock(fence(text));
+      setStatus('Pasted as a diagram block so its spacing is kept. ⌘Z to undo.');
+    }
+  };
+
   const trackSelection = () => {
     const ta = textareaRef.current;
     if (!ta) return;
@@ -279,7 +424,8 @@ export default function Editor({ initialSlug, initialRaw, initialSha, isNew }: P
     { label: '•', title: 'Bulleted list', run: () => prefixLines('- ') },
     { label: '1.', title: 'Numbered list', run: () => prefixLines('1. ') },
     { label: '</>', title: 'Code', run: () => insert('`', '`', 'code') },
-    { label: 'Img', title: 'Image', run: () => insert('![', '](https://)', 'description') },
+    { label: 'Img', title: 'Upload an image (or paste / drop one in the text)', run: () => fileInputRef.current?.click() },
+    { label: 'ASCII', title: 'Diagram / ASCII art: keeps every space, monospace', run: wrapDiagram },
   ];
 
   useEffect(() => {
@@ -302,10 +448,16 @@ export default function Editor({ initialSlug, initialRaw, initialSha, isNew }: P
 
   // Rendering trails typing slightly so long posts stay smooth.
   const deferredBody = useDeferredValue(body);
-  const previewHtml = useMemo(
-    () => (view === 'write' ? '' : (marked.parse(deferredBody) as string)),
-    [view, deferredBody],
-  );
+  const previewHtml = useMemo(() => {
+    if (view === 'write') return '';
+    const html = marked.parse(deferredBody) as string;
+    // Show just-uploaded images from this browser until the site has redeployed with them.
+    return html.replace(/src="(\/images\/posts\/[^"]+)"/g, (m, url) => {
+      const local = localImages.current.get(url);
+      return local ? `src="${local}"` : m;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view, deferredBody, imageVersion]);
 
   // Keep the preview roughly in step with the text while scrolling.
   const syncScroll = () => {
@@ -458,6 +610,18 @@ export default function Editor({ initialSlug, initialRaw, initialSha, isNew }: P
         {view !== 'preview' && (
           <div className={`flex flex-col min-h-0 ${view === 'split' ? 'w-1/2 border-r border-border' : 'w-full'}`}>
             <div className="font-sans flex flex-wrap gap-1 px-3 py-1.5 border-b border-border text-xs">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept={IMAGE_MIME.join(',')}
+                multiple
+                hidden
+                onChange={(e) => {
+                  const files = Array.from(e.target.files ?? []);
+                  e.target.value = '';
+                  if (files.length) void uploadFiles(files);
+                }}
+              />
               {tools.map((t) => (
                 <button
                   key={t.label}
@@ -582,6 +746,16 @@ export default function Editor({ initialSlug, initialRaw, initialSha, isNew }: P
               onChange={(e) => setBody(e.target.value)}
               onScroll={syncScroll}
               onSelect={trackSelection}
+              onPaste={onPaste}
+              onDragOver={(e) => {
+                if (e.dataTransfer.types.includes('Files')) e.preventDefault();
+              }}
+              onDrop={(e) => {
+                if (e.dataTransfer.files.length) {
+                  e.preventDefault();
+                  void uploadFiles(Array.from(e.dataTransfer.files));
+                }
+              }}
               spellCheck
               autoFocus
               placeholder="Start writing… (Markdown)"
@@ -607,6 +781,7 @@ export default function Editor({ initialSlug, initialRaw, initialSha, isNew }: P
           {words} words · {minutes} min read
         </span>
         <span>{dirty ? 'Unsaved changes' : 'All changes saved'}</span>
+        {uploading > 0 && <span>Uploading {uploading} image{uploading > 1 ? 's' : ''}…</span>}
         {status && <span>{status}</span>}
         <span className="ml-auto">⌘S save · ⌘B bold · ⌘I italic · ⌘K link</span>
       </footer>

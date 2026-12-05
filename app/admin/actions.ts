@@ -19,7 +19,7 @@ import {
   createSessionToken,
   verifySessionToken,
 } from '@/lib/auth';
-import { SLUG_RE, readPost, writePost } from '@/lib/postStore';
+import { SLUG_RE, readPost, writeImage, writePost } from '@/lib/postStore';
 
 async function requireAuth() {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
@@ -181,5 +181,30 @@ export async function savePost(input: {
     return { ok: true, sha };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : 'Save failed' };
+  }
+}
+
+export type UploadResult = { ok: true; url: string } | { ok: false; error: string };
+
+/** ~3 MB of image data; keeps the request under Vercel's 4.5 MB body limit. */
+const MAX_IMAGE_BASE64 = 4_200_000;
+
+export async function uploadImage(input: {
+  slug: string;
+  name: string;
+  type: string;
+  base64: string;
+}): Promise<UploadResult> {
+  try {
+    await requireAuth();
+    if (!SLUG_RE.test(input.slug)) {
+      return { ok: false, error: 'Give the post a title (or a URL name) before adding images.' };
+    }
+    if (input.base64.length > MAX_IMAGE_BASE64) {
+      return { ok: false, error: 'That image is too large (over 3 MB even after shrinking).' };
+    }
+    return { ok: true, url: await writeImage(input.slug, input.name, input.type, input.base64) };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : 'Upload failed' };
   }
 }
