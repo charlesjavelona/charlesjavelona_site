@@ -4,9 +4,31 @@ date: 2026-12-05
 tag: humanity
 ---
 
-This post is an introspection of what will affect humanity in 50 years. Gradually - I will explain further as to why I think that way. The general themes are below followed by the expansion of each themes.
+This post is an introspection of what I view as what is are important themes that would affect the future in a positive way. With the important caveat that the future of us as humans.
 
-## Themes
+`code`
+
+                                              ╭── Good future
+                              ╭───────────────┤
+              ╭───────────────┤               ╰── ·
+              │               │               ╭── ·
+              │               ╰───────────────┤
+              │                               ╰── ·
+  Now ────────┤
+              │                               ╭── ·
+              │               ╭───────────────┤
+              │               │               ╰── ·
+              ╰───────────────┤               ╭── ·
+                              ╰───────────────┤
+                                              ╰── Dark future
+
+
+  ├───────────┼───────────────┼───────────────┤
+Today       Choice          Choice         50 years
+
+`code`
+
+
 1.) AI
  
 2.) Robotics
