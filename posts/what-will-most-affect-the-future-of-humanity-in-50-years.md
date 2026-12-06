@@ -6,6 +6,23 @@ tag: humanity
 
 This post is an introspection of what I view are the most important themes that would affect the future of humanity. One framework to think about this as a tree topology where a series of branches that either move towards a good or bad future. This is where I want to spend time on to choose good quests.
 
+First - this is a short list of the most important themes in the next 10 years:
+
+1.) AI
+ 
+2.) Robotics
+
+3.) Biotech
+
+4.) Quantum
+
+5.) Space
+
+6.) Transportation
+
+7.) Energy
+
+
 ```text
                                               ╭── Good future
                               ╭───────────────┤
@@ -31,27 +48,25 @@ Given the above picture - the question that would always be needed to be revisit
 Before looking at the technologies that will shape the next decade - let's name dark branches to avoid.
 
 ## Dark Futures We should Be Avoiding:
-- Retirees not want to work in manufacturing -> No capacity to produce. Self sustaining
+1.) As manufacturing retire and younger people don't replace them, our ability to make things disappear. 
+2.) As the wealth gap increases due to the speed of AI - we need a way to enable people who are less affluential to attain more freedom to close the gap.
+3.) 
+
+## New Capabilities We can use to stir to good future
+
+
+## New Capabilities We need to enable to stir to good future
+
+
+
 - 
 
----
+--
+--
 
 
 
 
-1.) AI
- 
-2.) Robotics
-
-3.) Biotech/Lifespan
-
-4.) Quantum
-
-5.) Space
-
-6.) Transportation
-
-7.) Military
 
 
 ## AI
