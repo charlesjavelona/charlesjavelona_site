@@ -40,7 +40,7 @@ Before diving further into the technologies that will shape the next decade - le
 
 ## Dark Futures We should Be Avoiding That Could Be A One Way Door:
 
-1.) Civilization without a mission: Wandering individuals are unproductive and thus society stagnates. One may even argue that society can't survive overtime. (Theres a movie about that has a guy waking up in the future where everyone is dumb and water is replaced by mountain dew).  
+1.) **Civilization without a mission**: Wandering individuals are unproductive and thus society stagnates. One may even argue that society can't survive overtime. (Theres a movie about that has a guy waking up in the future where everyone is dumb and water is replaced by mountain dew).  
 
 2.) **No one left to build**: More workers retire, young people don't go into specific labours such as manufacturing, hospitality, etc... and the need to do the know-how to make things disappears.
 
