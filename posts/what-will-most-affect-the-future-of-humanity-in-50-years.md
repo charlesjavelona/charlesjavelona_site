@@ -2,6 +2,7 @@
 title: What will most affect the future of humanity in 10 years
 date: 2026-12-05
 tag: humanity
+draft: true
 ---
 
 This post is an introspection of what I view are the most important themes that would affect the future of humanity. One framework to think about this as a tree topology where a series of branches that either move towards a good or bad future. This is where I want to spend time on to choose good quests.
@@ -47,10 +48,23 @@ Given the above picture - the question that would always be needed to be revisit
 
 Before looking at the technologies that will shape the next decade - let's name dark branches to avoid.
 
-## Dark Futures We should Be Avoiding:
-1.) As manufacturing retire and younger people don't replace them, our ability to make things disappear. 
-2.) As the wealth gap increases due to the speed of AI - we need a way to enable people who are less affluential to attain more freedom to close the gap.
-3.) 
+## Dark Futures We should Be Avoiding That Could Be A One Way Door:
+1.) **No one left to build**: More workers retire, young people don't go into manufacturing, and the know-how to make things disappears.
+
+2.) **Population decline**: Deaths overtake births and societies shrink and age faster than they can adapt.
+
+3.) **Wealth concentration**: A few companies own the compute and the models, and everyone else rents intelligence and loses bargaining power.
+
+4.) **Fragile infrastructure**: Power grids, water, and finance are easy to hack, so one attack can take them down.
+
+5.) **Everything online can be faked**: No one can agree on what's real.
+
+6.) **Climate change past the point of no return**: Warming locks in damage we can't reverse.
+
+7.) **Loss of control over AI.**: We hand decisions to systems we can't understand, check, or correct.
+
+8.) **Misuse of synthetic biology**: Cheap biotech lets a small group engineer a pandemic.
+
 
 ## New Capabilities We can use to stir to good future
 
