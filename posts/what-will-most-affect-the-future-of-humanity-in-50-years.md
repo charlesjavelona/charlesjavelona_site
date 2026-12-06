@@ -7,21 +7,8 @@ draft: true
 
 This post is an introspection of what I view are the most important themes that would affect the future of humanity. One framework to think about this as a tree topology where a series of branches that either move towards a good or bad future. This is where I want to spend time on to choose good quests.
 
-First - this is a short list of the most important themes in the next 10 years:
 
-1.) AI
- 
-2.) Robotics
 
-3.) Biotech
-
-4.) Quantum
-
-5.) Space
-
-6.) Transportation
-
-7.) Energy
 
 
 ```text
@@ -44,26 +31,31 @@ First - this is a short list of the most important themes in the next 10 years:
 Today       Choice          Choice         10 years
 
 ```
+
 Given the above picture - the question that would always be needed to be revisited is how do we always move towards the branch of good future. Otherwise - we would fall into the dark future. A great extreme example of this is could be about burning fossil fuel. Entire countries and industries that leaned toward burning fossil fuels contributed to a warmer earth. For every 1 degrees increase every few years - earth  lead us to an earth that we cannot go back to. If we don't create a sustainable path to energy consumption - earth could die.
 
-Before looking at the technologies that will shape the next decade - let's name dark branches to avoid.
+
+Before diving further into the technologies that will shape the next decade - let's name dark branches to avoid.
 
 ## Dark Futures We should Be Avoiding That Could Be A One Way Door:
-1.) **No one left to build**: More workers retire, young people don't go into manufacturing, and the know-how to make things disappears.
 
-2.) **Population decline**: Deaths overtake births and societies shrink and age faster than they can adapt.
+1.) Civilization without a mission: Wandering individuals are unproductive and thus society stagnates. One may even argue that society can't survive overtime. (Theres a movie about that has a guy waking up in the future where everyone is dumb and water is replaced by mountain dew).  
 
-3.) **Wealth concentration**: A few companies own the compute and the models, and everyone else rents intelligence and loses bargaining power.
+2.) **No one left to build**: More workers retire, young people don't go into specific labours such as manufacturing, hospitality, etc... and the need to do the know-how to make things disappears.
 
-4.) **Fragile infrastructure**: Power grids, water, and finance are easy to hack, so one attack can take them down.
+3.) **Population decline**: Deaths overtake births and societies shrink and age faster than they can adapt.
 
-5.) **Everything online can be faked**: No one can agree on what's real.
+4.) **Wealth concentration**: A few companies own the compute and the models, and everyone else rents intelligence and loses bargaining power.
 
-6.) **Climate change past the point of no return**: Warming locks in damage we can't reverse.
+5.) **Fragile infrastructure**: Power grids, water, and finance are easy to hack, so one attack can take them down.
 
-7.) **Loss of control over AI.**: We hand decisions to systems we can't understand, check, or correct.
+6.) **Everything online can be faked**: No one can agree on what's real.
 
-8.) **Misuse of synthetic biology**: Cheap biotech lets a small group engineer a pandemic.
+7.) **Climate change past the point of no return**: Warming locks in damage we can't reverse.
+
+8.) **Loss of control over AI.**: We hand decisions to systems we can't understand, check, or correct.
+
+9.) **Misuse of synthetic biology**: Cheap biotech lets a small group engineer a pandemic.
 
 
 ## New Capabilities We can use to stir to good future
@@ -73,13 +65,26 @@ Before looking at the technologies that will shape the next decade - let's name 
 
 
 
-- 
 
 --
 --
 
 
+First - this is a short list of the most important themes in the next 10 years
 
+1.) AI
+ 
+2.) Robotics
+
+3.) Biotech
+
+4.) Quantum
+
+5.) Space
+
+6.) Transportation
+
+7.) Energy
 
 
 
