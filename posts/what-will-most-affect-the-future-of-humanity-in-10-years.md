@@ -2,7 +2,6 @@
 title: Choosing Good Quests In The Next 10 Years
 date: 2026-12-05
 tag: humanity
-draft: true
 previous_urls: what-will-most-affect-the-future-of-humanity-in-50-years
 ---
 
