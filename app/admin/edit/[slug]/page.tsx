@@ -23,5 +23,6 @@ export default async function EditPage({ params }: { params: Promise<{ slug: str
 
   const post = await readPost(slug);
   if (!post) notFound();
-  return <Editor initialSlug={post.slug} initialRaw={post.raw} initialSha={post.sha} isNew={false} />;
+  // Keyed so moving to a new URL loads that file fresh.
+  return <Editor key={post.slug} initialSlug={post.slug} initialRaw={post.raw} initialSha={post.sha} isNew={false} />;
 }

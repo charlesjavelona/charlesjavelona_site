@@ -8,6 +8,7 @@ interface BlogPost {
   slug: string;
   draft: boolean;
   unlisted: boolean;
+  previousUrls: string[];
 }
 
 export default async function BlogIndex() {

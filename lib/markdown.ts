@@ -11,13 +11,14 @@ interface BlogPost {
   slug: string;
   draft: boolean;
   unlisted: boolean;
+  previousUrls: string[];
 }
 
 export async function getMarkdownContent(filename: string): Promise<BlogPost> {
   const filePath = path.join(process.cwd(), 'posts', filename);
   const fileContent = fs.readFileSync(filePath, 'utf8');
   const slug = filename.replace('.md', '');
-  const { title, date, draft, unlisted, body } = postMeta(fileContent, slug);
+  const { title, date, draft, unlisted, previousUrls, body } = postMeta(fileContent, slug);
 
   return {
     title,
@@ -26,6 +27,7 @@ export async function getMarkdownContent(filename: string): Promise<BlogPost> {
     slug,
     draft,
     unlisted,
+    previousUrls,
   };
 }
 

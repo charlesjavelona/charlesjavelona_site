@@ -19,7 +19,8 @@ import {
   createSessionToken,
   verifySessionToken,
 } from '@/lib/auth';
-import { SLUG_RE, readPost, writeImage, writePost } from '@/lib/postStore';
+import { SLUG_RE, deletePost, readPost, writeImage, writePost } from '@/lib/postStore';
+import { getField, joinPost, setField, splitPost } from '@/lib/frontmatter';
 
 async function requireAuth() {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
@@ -206,5 +207,51 @@ export async function uploadImage(input: {
     return { ok: true, url: await writeImage(input.slug, input.name, input.type, input.base64) };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : 'Upload failed' };
+  }
+}
+
+export type RenameResult = { ok: true; sha: string | null } | { ok: false; error: string };
+
+/**
+ * Moves a post to a new URL. The old URL is kept in `previous_urls` so
+ * links already shared redirect to the new one.
+ */
+export async function renamePost(input: {
+  from: string;
+  to: string;
+  raw: string;
+  sha: string | null;
+}): Promise<RenameResult> {
+  try {
+    await requireAuth();
+    if (!SLUG_RE.test(input.to)) {
+      return { ok: false, error: 'The URL can only use lowercase letters, numbers and dashes.' };
+    }
+    if (input.to === input.from) return { ok: false, error: 'That is already the URL.' };
+    if (await readPost(input.to)) return { ok: false, error: `A post at "${input.to}" already exists.` };
+
+    const { fields, body } = splitPost(input.raw);
+    const previous = (getField(fields, 'previous_urls') ?? '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter((s) => s && s !== input.to);
+    if (!previous.includes(input.from)) previous.push(input.from);
+    const raw = joinPost(setField(fields, 'previous_urls', previous.join(', ')), body);
+
+    const sha = await writePost(input.to, raw, null, `Move post: ${input.from} → ${input.to}`);
+    await deletePost(input.from, input.sha, `Move post: ${input.from} → ${input.to}`);
+    return { ok: true, sha };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : 'Changing the URL failed' };
+  }
+}
+
+export async function removePost(input: { slug: string; sha: string | null }): Promise<{ ok: boolean; error?: string }> {
+  try {
+    await requireAuth();
+    await deletePost(input.slug, input.sha, `Delete post: ${input.slug}`);
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : 'Delete failed' };
   }
 }

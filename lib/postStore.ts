@@ -229,3 +229,26 @@ export async function writeImage(slug: string, baseName: string, type: string, b
   }
   return `/${rel}`;
 }
+
+/** Deletes a post. `sha` must match the current file. Git history keeps the old copy. */
+export async function deletePost(slug: string, sha: string | null, message: string): Promise<void> {
+  if (!SLUG_RE.test(slug)) throw new Error('Invalid slug');
+  if (viaGitHub()) {
+    const current = sha ?? (await readPost(slug))?.sha;
+    if (!current) return; // already gone
+    const res = await gh(`${DIR}/${slug}.md`, {
+      method: 'DELETE',
+      body: JSON.stringify({ message, sha: current, branch: BRANCH }),
+    });
+    if (res.status === 409 || res.status === 422) {
+      throw new Error('This post changed somewhere else since you opened it. Reload first.');
+    }
+    if (!res.ok) {
+      const detail = await res.text().catch(() => '');
+      console.error('[postStore] GitHub delete failed', res.status, detail.slice(0, 500));
+      throw new Error(`GitHub delete failed (${res.status}). Try again.`);
+    }
+    return;
+  }
+  await fs.rm(path.join(process.cwd(), DIR, `${slug}.md`), { force: true });
+}

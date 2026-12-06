@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { getAllBlogPosts } from '@/lib/markdown';
 import PostArticle from '@/components/PostArticle';
 
@@ -16,7 +16,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function BlogPost({ params }: { params: Promise<{ slug: string }> }) {
   const post = await findPost(params);
-  if (!post) notFound(); // drafts and missing posts
+  if (!post) {
+    // A post that moved: send old links to its new URL.
+    const { slug } = await params;
+    const moved = (await getAllBlogPosts()).find((p) => p.previousUrls.includes(slug));
+    if (moved) permanentRedirect(`/posts/${moved.slug}`);
+    notFound(); // drafts and missing posts
+  }
 
   return <PostArticle title={post.title} date={post.date} html={post.content} />;
 }

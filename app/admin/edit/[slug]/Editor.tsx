@@ -14,7 +14,7 @@ import Link from 'next/link';
 import { marked } from 'marked';
 import PostArticle from '@/components/PostArticle';
 import { type Fields, getField, joinPost, setField, splitPost } from '@/lib/frontmatter';
-import { askNeon, savePost, uploadImage } from '../../actions';
+import { askNeon, removePost, renamePost, savePost, uploadImage } from '../../actions';
 
 type Props = {
   initialSlug: string;
@@ -119,6 +119,8 @@ export default function Editor({ initialSlug, initialRaw, initialSha, isNew }: P
   const [sha, setSha] = useState(initialSha);
   const [slug, setSlug] = useState(initialSlug);
   const [slugTouched, setSlugTouched] = useState(!isNew);
+  const [newSlug, setNewSlug] = useState<string | null>(null); // editing the URL of a saved post
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [view, setView] = useState<View>('split');
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -219,6 +221,49 @@ export default function Editor({ initialSlug, initialRaw, initialSha, isNew }: P
       if (isNew) router.replace(`/admin/edit/${slug}`);
     });
   }, [pending, dirty, raw, slug, sha, isNew, draft, unlisted, backupKey, router]);
+
+  const moveTo = () => {
+    const to = (newSlug ?? '').trim();
+    if (!SLUG_PATTERN.test(to)) {
+      setError('The URL can only use lowercase letters, numbers and dashes.');
+      return;
+    }
+    if (to === slug) {
+      setNewSlug(null);
+      return;
+    }
+    setError(null);
+    setStatus('Changing the URL…');
+    const content = raw;
+    startTransition(async () => {
+      const res = await renamePost({ from: slug, to, raw: content, sha });
+      if (!res.ok) {
+        setStatus(null);
+        setError(res.error);
+        return;
+      }
+      localStorage.removeItem(backupKey);
+      setSaved(content); // the moved copy includes these edits
+      router.replace(`/admin/edit/${to}`);
+    });
+  };
+
+  const deleteNow = () => {
+    setError(null);
+    setStatus('Deleting…');
+    startTransition(async () => {
+      const res = await removePost({ slug, sha });
+      if (!res.ok) {
+        setStatus(null);
+        setConfirmDelete(false);
+        setError(res.error ?? 'Delete failed');
+        return;
+      }
+      localStorage.removeItem(backupKey);
+      setSaved(raw); // nothing left to warn about on leaving
+      router.replace('/admin');
+    });
+  };
 
   // Markdown formatting that keeps the browser's undo history.
   const insert = useCallback((before: string, after = '', placeholder = '') => {
@@ -505,8 +550,36 @@ export default function Editor({ initialSlug, initialRaw, initialSha, isNew }: P
             placeholder="post-url-name"
             className="border border-border rounded px-2 py-1 bg-transparent font-mono text-xs w-56"
           />
+        ) : newSlug !== null ? (
+          <span className="flex items-center gap-2">
+            <input
+              value={newSlug}
+              onChange={(e) => setNewSlug(e.target.value.toLowerCase())}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') moveTo();
+                if (e.key === 'Escape') setNewSlug(null);
+              }}
+              autoFocus
+              className="border border-border rounded px-2 py-1 bg-transparent font-mono text-xs w-64"
+            />
+            <button onClick={moveTo} disabled={pending} className="underline">
+              Change URL
+            </button>
+            <button onClick={() => setNewSlug(null)} className="text-muted-foreground">
+              Cancel
+            </button>
+          </span>
         ) : (
-          <span className="font-mono text-xs">{slug}</span>
+          <span className="flex items-center gap-2">
+            <span className="font-mono text-xs">{slug}</span>
+            <button
+              onClick={() => setNewSlug(slug)}
+              className="text-xs text-muted-foreground hover:text-foreground underline"
+              title="Change this post's URL; the old link will redirect"
+            >
+              edit URL
+            </button>
+          </span>
         )}
         <div className="flex border border-border rounded p-0.5 text-xs">
           {tab('write', 'Write')}
@@ -524,6 +597,26 @@ export default function Editor({ initialSlug, initialRaw, initialSha, isNew }: P
               View on site ↗
             </a>
           )}
+          {!isNew &&
+            (confirmDelete ? (
+              <span className="flex items-center gap-2 text-red-700">
+                Delete this post?
+                <button onClick={deleteNow} disabled={pending} className="rounded px-2 py-1 bg-red-600 text-white">
+                  Yes, delete
+                </button>
+                <button onClick={() => setConfirmDelete(false)} className="text-muted-foreground">
+                  Cancel
+                </button>
+              </span>
+            ) : (
+              <button
+                onClick={() => setConfirmDelete(true)}
+                className="text-muted-foreground hover:text-red-700"
+                title="Delete this post (GitHub history keeps a copy)"
+              >
+                Delete
+              </button>
+            ))}
           <button
             onClick={save}
             disabled={pending}

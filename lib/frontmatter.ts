@@ -51,6 +51,11 @@ export function postMeta(raw: string, slug: string) {
     draft: getField(fields, 'draft') === 'true',
     /** Live at its link, but left out of the Writing list and search engines. */
     unlisted: getField(fields, 'unlisted') === 'true',
+    /** Earlier URLs of this post, which redirect here. */
+    previousUrls: (getField(fields, 'previous_urls') ?? '')
+      .split(',')
+      .map((u) => u.trim())
+      .filter(Boolean),
     body,
   };
 }
