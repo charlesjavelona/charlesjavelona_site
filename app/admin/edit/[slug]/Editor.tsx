@@ -121,6 +121,7 @@ export default function Editor({ initialSlug, initialRaw, initialSha, isNew }: P
   const [slugTouched, setSlugTouched] = useState(!isNew);
   const [newSlug, setNewSlug] = useState<string | null>(null); // editing the URL of a saved post
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleteText, setDeleteText] = useState('');
   const [view, setView] = useState<View>('split');
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -597,26 +598,18 @@ export default function Editor({ initialSlug, initialRaw, initialSha, isNew }: P
               View on site ↗
             </a>
           )}
-          {!isNew &&
-            (confirmDelete ? (
-              <span className="flex items-center gap-2 text-red-700">
-                Delete this post?
-                <button onClick={deleteNow} disabled={pending} className="rounded px-2 py-1 bg-red-600 text-white">
-                  Yes, delete
-                </button>
-                <button onClick={() => setConfirmDelete(false)} className="text-muted-foreground">
-                  Cancel
-                </button>
-              </span>
-            ) : (
-              <button
-                onClick={() => setConfirmDelete(true)}
-                className="text-muted-foreground hover:text-red-700"
-                title="Delete this post (GitHub history keeps a copy)"
-              >
-                Delete
-              </button>
-            ))}
+          {!isNew && (
+            <button
+              onClick={() => {
+                setDeleteText('');
+                setConfirmDelete(true);
+              }}
+              className="text-muted-foreground hover:text-red-700"
+              title="Delete this post"
+            >
+              Delete
+            </button>
+          )}
           <button
             onClick={save}
             disabled={pending}
@@ -672,6 +665,58 @@ export default function Editor({ initialSlug, initialRaw, initialSha, isNew }: P
           </select>
         </label>
       </div>
+
+      {confirmDelete && (
+        <div
+          className="fixed inset-0 z-[60] bg-black/40 flex items-center justify-center p-4 font-sans"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget && !pending) setConfirmDelete(false);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape' && !pending) setConfirmDelete(false);
+          }}
+        >
+          <div role="dialog" aria-modal="true" aria-labelledby="delete-title" className="bg-background rounded-lg shadow-xl w-full max-w-md p-6 space-y-4">
+            <h2 id="delete-title" className="text-lg font-semibold">
+              Delete “{title || slug}”?
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              The post comes off the site and its link stops working. A copy stays in your GitHub history if you
+              ever need it back.
+            </p>
+            <label className="block text-sm space-y-1">
+              <span>
+                Type <strong>delete</strong> to confirm
+              </span>
+              <input
+                value={deleteText}
+                onChange={(e) => setDeleteText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && deleteText.trim().toLowerCase() === 'delete' && !pending) deleteNow();
+                }}
+                autoFocus
+                className="w-full border border-border rounded px-2 py-1.5 bg-transparent"
+              />
+            </label>
+            <div className="flex justify-end gap-2 text-sm">
+              <button
+                onClick={() => setConfirmDelete(false)}
+                disabled={pending}
+                className="rounded px-3 py-1.5 border border-border hover:bg-muted"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={deleteNow}
+                disabled={pending || deleteText.trim().toLowerCase() !== 'delete'}
+                className="rounded px-3 py-1.5 bg-red-600 text-white disabled:opacity-40"
+              >
+                {pending ? 'Deleting…' : 'Delete post'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {error && (
         <div className="font-sans text-sm border-b border-red-300 bg-red-50 text-red-800 px-4 py-2 flex gap-3 items-center">
