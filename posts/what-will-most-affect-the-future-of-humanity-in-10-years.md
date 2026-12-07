@@ -59,6 +59,7 @@ Before diving further into the technologies that will shape the next decade - le
 9.) **Misuse of synthetic biology**: Cheap biotech lets a small group engineer a pandemic.
 
 
+<!--
 ## New Capabilities We can use to stir to good future
 
 
@@ -178,3 +179,5 @@ Here it is cleaned up as a reference table:
 **How to get the most out of it:**
 * **Use it as a scratchpad, not a rigid sentence formula.** Run your shorter entries—like **AI chemistry**, **Computing shift**, and **AI cyberwarfare**—through all four rows, since right now they stop at Step 1 or 2.
 * **Compress for the final post.** Once the thinking is sharp, fold **Tech + Capability** into a single opening clause so your published bullets stay tight and readable rather than repetitive.
+
+-->
