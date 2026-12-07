@@ -3,6 +3,7 @@ title: Choosing Good Quests In The Next 10 Years
 date: 2026-12-05
 tag: humanity
 previous_urls: what-will-most-affect-the-future-of-humanity-in-50-years
+unlisted: true
 ---
 
 This post is an introspection of what I view are the most important themes that would affect the future of humanity. One framework to think about this as a tree topology where a series of branches that either move towards a good or bad future. This is where I want to spend time on to choose good quests.
