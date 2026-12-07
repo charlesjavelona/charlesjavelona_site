@@ -20,7 +20,7 @@ Outline:
 
 
 
-## Notes:
+<!-- ## Notes:
 Bill Gates margin note philosophy: "I'm not just reading passively. I'm having a conversation with the author, challenging their ideas, and figuring out how this fits into everything else I know."
 
-https://claude.ai/chat/68569961-88bc-4bf2-8153-8247bda3a1a1
+https://claude.ai/chat/68569961-88bc-4bf2-8153-8247bda3a1a1-->
