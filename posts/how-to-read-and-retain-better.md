@@ -2,7 +2,6 @@
 title: How To Read And Retain Better
 date: 2025-08-05
 tag: self-improvement
-draft: true
 ---
 
 Why do people remember things better in school? Is it because they're smarter? Mostly - they had better motivation and technique to retain the information they read. They were more engage.
