@@ -3,6 +3,7 @@ import { marked } from 'marked';
 import fs from 'fs';
 import path from 'path';
 import { postMeta } from './frontmatter';
+import { stripHidden } from './hidden';
 
 interface BlogPost {
   title: string;
@@ -23,7 +24,7 @@ export async function getMarkdownContent(filename: string): Promise<BlogPost> {
   return {
     title,
     date,
-    content: await marked(body),
+    content: await marked(stripHidden(body)),
     slug,
     draft,
     unlisted,

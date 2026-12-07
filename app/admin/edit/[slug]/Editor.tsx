@@ -13,6 +13,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { marked } from 'marked';
 import PostArticle from '@/components/PostArticle';
+import { stripHidden } from '@/lib/hidden';
 import { type Fields, getField, joinPost, setField, splitPost } from '@/lib/frontmatter';
 import { askNeon, removePost, renamePost, savePost, uploadImage } from '../../actions';
 
@@ -376,6 +377,30 @@ export default function Editor({ initialSlug, initialRaw, initialSha, isNew }: P
     }
   };
 
+  /** Hides the selection from the published page, or un-hides it if it is already hidden. */
+  const toggleHidden = useCallback(() => {
+    const ta = textareaRef.current;
+    if (!ta) return;
+    const { selectionStart: s, selectionEnd: e, value } = ta;
+    const selected = value.slice(s, e);
+    const inner = selected.match(/^<!--\s?([\s\S]*?)\s?-->$/);
+    if (inner) {
+      replaceRange(s, e, inner[1]);
+      ta.setSelectionRange(s, s + inner[1].length);
+      return;
+    }
+    // Selection sits just inside a hidden block: unwrap it.
+    const open = value.slice(0, s).match(/<!--\s?$/);
+    const close = value.slice(e).match(/^\s?-->/);
+    if (open && close && selected) {
+      const start = s - open[0].length;
+      replaceRange(start, e + close[0].length, selected);
+      ta.setSelectionRange(start, start + selected.length);
+      return;
+    }
+    insert('<!-- ', ' -->', 'private note, not published');
+  }, [insert, replaceRange]);
+
   const wrapDiagram = () => {
     const ta = textareaRef.current;
     if (!ta) return;
@@ -477,6 +502,7 @@ export default function Editor({ initialSlug, initialRaw, initialSha, isNew }: P
     { label: '1.', title: 'Numbered list', run: () => prefixLines('1. ') },
     { label: '</>', title: 'Code', run: () => insert('`', '`', 'code') },
     { label: 'Img', title: 'Upload an image (or paste / drop one in the text)', run: () => fileInputRef.current?.click() },
+    { label: 'Hide', title: 'Hide from the published post (⌘/), or un-hide', run: () => toggleHidden() },
     { label: 'ASCII', title: 'Diagram / ASCII art: keeps every space, monospace', run: wrapDiagram },
   ];
 
@@ -492,17 +518,20 @@ export default function Editor({ initialSlug, initialRaw, initialSha, isNew }: P
         if (k === 'b') insert('**', '**', 'bold text');
         if (k === 'i') insert('*', '*', 'italic text');
         if (k === 'k') insert('[', '](https://)', 'link text');
+      } else if (document.activeElement === textareaRef.current && e.key === '/') {
+        e.preventDefault();
+        toggleHidden();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [save, insert]);
+  }, [save, insert, toggleHidden]);
 
   // Rendering trails typing slightly so long posts stay smooth.
   const deferredBody = useDeferredValue(body);
   const previewHtml = useMemo(() => {
     if (view === 'write') return '';
-    const html = marked.parse(deferredBody) as string;
+    const html = marked.parse(stripHidden(deferredBody)) as string;
     // Show just-uploaded images from this browser until the site has redeployed with them.
     return html.replace(/src="(\/images\/posts\/[^"]+)"/g, (m, url) => {
       const local = localImages.current.get(url);
@@ -931,7 +960,7 @@ export default function Editor({ initialSlug, initialRaw, initialSha, isNew }: P
         <span>{dirty ? 'Unsaved changes' : 'All changes saved'}</span>
         {uploading > 0 && <span>Uploading {uploading} image{uploading > 1 ? 's' : ''}…</span>}
         {status && <span>{status}</span>}
-        <span className="ml-auto">⌘S save · ⌘B bold · ⌘I italic · ⌘K link</span>
+        <span className="ml-auto">⌘S save · ⌘B bold · ⌘I italic · ⌘K link · ⌘/ hide</span>
       </footer>
     </div>
   );
