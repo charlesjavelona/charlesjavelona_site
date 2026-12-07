@@ -9,7 +9,7 @@ Why do people remember things better in school? Is it because they're smarter? M
 We'll explore a technique used a technique called Marginilia technique. It would help you as a reader better learn.
 
 
-Outline:
+## Outline:
 - Marginilia technique(Summary: 1, 1, 2, 3, 4 ...) : 
  1. Read first paragraph, summarize paragraph to one sentece on the margins. 
  2. Read second paragraph, summarize second paragraph in one sentence.
