@@ -35,8 +35,8 @@ async function getCount(key: string): Promise<number> {
   return entry.count;
 }
 
-/** Adds one failure. The window starts at the first failure and is not extended. */
-async function increment(key: string, ttlSeconds: number): Promise<number> {
+/** Adds one to a counter. The window starts at the first hit and is not extended. */
+export async function increment(key: string, ttlSeconds: number): Promise<number> {
   if (REDIS_URL && REDIS_TOKEN) {
     const [r] = await redis([
       ['INCR', key],

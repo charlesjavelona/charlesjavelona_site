@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { getAllBlogPosts } from '@/lib/markdown';
 import PostArticle from '@/components/PostArticle';
+import NoteBox from '@/components/NoteBox';
+import { alertConfigured } from '@/lib/alert';
 
 async function findPost(params: Promise<{ slug: string }>) {
   const { slug } = await params;
@@ -24,5 +26,11 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
     notFound(); // drafts and missing posts
   }
 
-  return <PostArticle title={post.title} date={post.date} html={post.content} />;
+  return (
+    <>
+      <PostArticle title={post.title} date={post.date} html={post.content} />
+      {/* Only offered once notes can actually reach the owner. */}
+      {alertConfigured() && <NoteBox slug={post.slug} />}
+    </>
+  );
 }
