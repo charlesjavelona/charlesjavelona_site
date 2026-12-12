@@ -4,6 +4,7 @@ date: 2026-12-11
 tag: ai
 unlisted: true
 ---
+
 *Worksheet: write this one **last**, after Parts 1–5. Delete this line when it's done.*
 
 ## How to synthesize
@@ -24,12 +25,11 @@ unlisted: true
 ## What is Oak Lab trying to build?
 
 *Hint, if stuck:* what kind of data stream do Parts 2–5 learn from, and what human work (hand-tuning, curated datasets) are they trying to remove?
+Oak Lab is making an continual learning algorithm that makes a neural network learn using experience instead of relying on traditional data curation of a model to then post train and update it's weights. They do this by algorithmically adding a positive or negative rewards to an experience. For example: In an LLM reasoning model - the person chatting with the model gets angrier - so that should signal to the model to update itself of not angering the person and leaning towards a neutral or positive experience depending on the context.
 
-_(write here)_
 
 ## Why is that hard?
-
-_(write here)_
+This is a hard to build as there are no standard way of achieving continual learning. Currently - teams will update weights based on curated datasets. That is manual and expensive to do.
 
 ## The words a reader needs
 
