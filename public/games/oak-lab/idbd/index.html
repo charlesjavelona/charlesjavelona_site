@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signal or Static: IDBD (Sutton 1992)</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<div class="card">
+  <h2>Signal or Static</h2>
+  <p>Twenty dials flicker at random. The answer each step is built from <b>5 of them</b>: each of those counts as +1× or −1× its dial. The other 15 dials mean nothing. Every 20 steps, one of the 5 secretly flips its sign, so the learners can never stop learning.</p>
+  <p class="what small"><b>LMS</b> (grey) uses one step size for every dial, so it learns just as hard from the 15 useless dials. <b>IDBD</b> (orange) learns a separate step size per dial. It turns up dials whose corrections keep pointing the same way and turns down dials whose corrections just zig-zag.</p>
+</div>
+
+<div class="card">
+  <div class="row">
+    <button id="play" class="primary">Pause</button>
+    <span class="small muted">Speed</span><span id="speeds" class="row" style="gap:4px"></span>
+    <button id="flip">Flip a sign now</button>
+    <button id="reset">Reset</button>
+  </div>
+  <div class="slider"><label for="lmsA">LMS step size</label><input id="lmsA" type="range" min="-3" max="-0.5" step="0.1" value="-1.3"><span id="lmsAText" class="mono"></span></div>
+  <div class="slider"><label for="theta">IDBD meta step θ</label><input id="theta" type="range" min="-4" max="-1" step="0.25" value="-2"><span id="thetaText" class="mono"></span></div>
+  <div class="row" style="margin-top:8px">
+    <label for="auto">A sign flips</label>
+    <select id="auto"><option value="20" selected>every 20 steps (Sutton's setting)</option><option value="200">every 200 steps</option><option value="0">only when I press Flip</option></select>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Step size per dial</h3>
+  <p class="small muted">Bar height is the step size, on a log scale. The 5 dials that matter are marked ★ with their current sign. Watch IDBD's useless dials sink while LMS keeps every bar the same.</p>
+  <canvas id="bars" width="680" height="250"></canvas>
+</div>
+
+<div class="card">
+  <h3>How wrong is each learner?</h3>
+  <p class="small muted">Squared error averaged over recent steps. Guessing 0 every time scores about 5. Sutton (1992) found the best LMS settles near 3.5 and IDBD near 1.5.</p>
+  <div class="grid2" style="margin:6px 0">
+    <div><span class="key" style="background:var(--old)"></span>LMS <span id="eL" class="stat">–</span></div>
+    <div><span class="key" style="background:var(--new)"></span>IDBD <span id="eI" class="stat">–</span></div>
+  </div>
+  <canvas id="chart" width="680" height="170"></canvas>
+  <p class="small muted" style="margin-top:4px">Step <span id="t" class="mono">0</span></p>
+</div>
+
+<script type="module">
+import { LMS, IDBD } from '../oak.js';
+import { SignFlipStream } from '../envs.js';
+import { $, hidpi, lineChart, pushCapped, ema, speedButtons, loop, fmtAlpha } from '../ui.js';
+
+const N = 20, REL = 5;
+let stream, lms, idbd, eL, eI, histL, histI, playing = true, speed = 10, lastFlip = -1, flashUntil = 0;
+
+function reset() {
+  stream = new SignFlipStream({ n: N, relevant: REL, flipEvery: +$('auto').value, seed: (Math.random() * 1e9) | 0 });
+  lms = new LMS(N, { alpha: 10 ** +$('lmsA').value });
+  idbd = new IDBD(N, { alpha: 0.05, theta: 10 ** +$('theta').value });
+  eL = ema(1 / 300); eI = ema(1 / 300); histL = []; histI = [];
+}
+function tick() {
+  const before = stream.s.slice();
+  const { x, y } = stream.next();
+  for (let k = 0; k < REL; k++) if (before[k] !== stream.s[k]) { lastFlip = k; flashUntil = stream.t + 15; }
+  const dL = lms.learn(x, y), dI = idbd.learn(x, y);
+  eL.add(dL * dL); eI.add(dI * dI);
+  if (stream.t % 10 === 0) { pushCapped(histL, eL.v, 400); pushCapped(histI, eI.v, 400); }
+}
+
+const bars = hidpi($('bars')), chart = hidpi($('chart'));
+function drawBars() {
+  const { ctx, w, h } = bars; ctx.clearRect(0, 0, w, h);
+  const left = 54, colW = (w - left - 6) / N, rowH = (h - 34) / 2, LO = -4, HI = 0;
+  const yOf = (a, top) => top + rowH - ((Math.min(HI, Math.max(LO, Math.log10(a))) - LO) / (HI - LO)) * (rowH - 14);
+  [['LMS', lms, 'var(--old)', '#9ca3af'], ['IDBD', idbd, '#c2410c', '#fdba74']].forEach(([name, L, strong, weak], r) => {
+    const top = 4 + r * (rowH + 8);
+    ctx.fillStyle = '#1f2328'; ctx.font = '600 11px system-ui'; ctx.textAlign = 'left'; ctx.fillText(name, left + 2, top + 12);
+    ctx.font = '9px system-ui'; ctx.fillStyle = '#9ca3af';
+    for (const e of [-4, -2, 0]) { const yy = yOf(10 ** e, top); ctx.fillText(`1e${e}`, 2, yy + 3);
+      ctx.strokeStyle = '#f3f4f6'; ctx.beginPath(); ctx.moveTo(left, yy); ctx.lineTo(w, yy); ctx.stroke(); }
+    for (let i = 0; i < N; i++) {
+      const a = L.alpha(i), x0 = left + i * colW + 2, yy = yOf(a, top);
+      ctx.fillStyle = i < REL ? (r ? '#c2410c' : '#4b5563') : (r ? '#fdba74' : '#d1d5db');
+      ctx.fillRect(x0, yy, colW - 4, top + rowH - yy);
+    }
+    ctx.fillStyle = '#6b7280'; ctx.font = '10px system-ui'; ctx.textAlign = 'right';
+    ctx.fillText(`α ≈ ${fmtAlpha(r ? (() => { let m = 0; for (let i = 0; i < REL; i++) m += L.alpha(i) / REL; return m; })() : L.alpha(0))}${r ? ' on ★' : ' on all'}`, w - 4, top + 12);
+    if (r) { let m = 0; for (let i = REL; i < N; i++) m += L.alpha(i) / (N - REL); ctx.fillText(`α ≈ ${fmtAlpha(m)} on the rest`, w - 4, top + 24); }
+  });
+  ctx.textAlign = 'center'; ctx.font = '11px system-ui';
+  for (let i = 0; i < N; i++) {
+    const cx = left + i * colW + colW / 2;
+    if (i < REL) {
+      const flash = i === lastFlip && stream.t < flashUntil;
+      ctx.fillStyle = flash ? '#dc2626' : '#1f2328';
+      ctx.fillText(`★${stream.s[i] > 0 ? '+' : '−'}`, cx, h - 8);
+    } else { ctx.fillStyle = '#9ca3af'; ctx.fillText('·', cx, h - 8); }
+  }
+}
+function draw() {
+  drawBars();
+  lineChart(chart, [{ data: histL, color: '#9ca3af' }, { data: histI, color: '#c2410c', width: 2 }],
+    { lo: 0, hi: 6, refLines: [{ y: 5, label: 'guessing 0', dash: [3, 3] }] });
+  $('eL').textContent = Number.isFinite(eL.v) ? eL.v.toFixed(2) : '–';
+  $('eI').textContent = Number.isFinite(eI.v) ? eI.v.toFixed(2) : '–';
+  $('t').textContent = stream.t.toLocaleString();
+}
+
+const show = () => { $('lmsAText').textContent = fmtAlpha(10 ** +$('lmsA').value); $('thetaText').textContent = fmtAlpha(10 ** +$('theta').value); };
+$('lmsA').oninput = () => { show(); lms.alphaVal = 10 ** +$('lmsA').value; };
+$('theta').oninput = () => { show(); idbd.theta = 10 ** +$('theta').value; };
+$('auto').onchange = () => { stream.flipEvery = +$('auto').value; };
+$('flip').onclick = () => { lastFlip = stream.flip(); flashUntil = stream.t + 15; };
+$('reset').onclick = reset;
+$('play').onclick = () => { playing = !playing; $('play').textContent = playing ? 'Pause' : 'Play'; };
+speedButtons($('speeds'), [1, 10, 100, 1000], (s) => { speed = s; }, speed);
+show(); reset();
+loop({ rate: 20, tick, draw, getSpeed: () => speed, isPlaying: () => playing });
+</script>
+</body>
+</html>

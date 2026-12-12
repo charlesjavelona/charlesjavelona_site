@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signal Garden: SGD vs NetworkIDBD</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<div class="card">
+  <h2>Signal Garden</h2>
+  <p>Each step, a small neural network sees a 32×32 image. Sometimes a digit appears in the <b>middle box</b>: the answer is +1 for an odd digit and −1 for an even one. The rest of the image is random static. The answers themselves are noisy too, a lot of the time, so only part of what the network is told can be learned at all.</p>
+  <p class="what small">This is a small version of Oak Lab's NoisyMNIST experiment (July 2026). <b>SGD</b> (grey), the standard way networks learn, nudges every connection that touched the error, including connections from static. <b>NetworkIDBD</b> (orange) gives each connection its own learned step size, so connections that only ever see noise never earn one. The maps below light up every pixel the network has actually learned from.</p>
+</div>
+
+<div class="card">
+  <div class="row">
+    <button id="play" class="primary">Pause</button>
+    <span class="small muted">Speed</span><span id="speeds" class="row" style="gap:4px"></span>
+    <button id="reset">Reset</button>
+    <label for="noise" style="margin-left:8px">Static</label>
+    <select id="noise"><option value="0.01" selected>1% of pixels</option><option value="0.03">3% of pixels</option></select>
+    <label for="theta" style="margin-left:8px">NetworkIDBD meta step θ</label>
+    <select id="theta"><option value="0.1" selected>0.1 (reconstruction's setting)</option><option value="0.3">0.3 (bolder)</option></select>
+  </div>
+  <p class="small muted" style="margin-top:8px">NetworkIDBD starts with tiny step sizes on purpose, so it is slow to get going. Run at 1000× for about 10 seconds (around 80,000 steps) before judging it.</p>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h3>What the network sees now</h3>
+    <canvas id="input" width="320" height="320"></canvas>
+    <p class="small" style="margin-top:6px" id="answer">–</p>
+  </div>
+  <div class="card">
+    <h3>How well do they predict?</h3>
+    <p class="small muted">On steps with a digit: how often each network gets odd vs even right.</p>
+    <div style="margin-top:6px"><span class="key" style="background:var(--old)"></span>SGD <span id="accS" class="stat">–</span></div>
+    <div style="margin-top:6px"><span class="key" style="background:var(--new)"></span>NetworkIDBD <span id="accN" class="stat">–</span></div>
+    <p class="small muted" style="margin-top:10px">Oak Lab reports that both predict about equally well and differ in <i>what they learned from</i>. In this small version, at θ = 0.1 NetworkIDBD ends a little less accurate than SGD (about 92% vs 98%) but never uses a single static pixel. At θ = 0.3 it learns faster and reaches about 100%, but credit starts leaking into the static. Bolder meta-learning finds the signal faster and is less picky about where credit goes.</p>
+    <p class="small muted">Step <span id="t" class="mono">0</span></p>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Which pixels did each network learn from?</h3>
+  <p class="small muted">A pixel lights up if any of its connections into the network grew past 0.0002, which is twice its starting size (Oak Lab's threshold). The dashed box is where digits appear; everything outside it is pure static.</p>
+  <div class="grid2" style="margin-top:8px">
+    <div><p class="small"><span class="key" style="background:var(--old)"></span>SGD: <b id="nS">–</b> of static pixels used</p><canvas id="mapS" width="300" height="300"></canvas></div>
+    <div><p class="small"><span class="key" style="background:var(--new)"></span>NetworkIDBD: <b id="nN">–</b> of static pixels used</p><canvas id="mapN" width="300" height="300"></canvas></div>
+  </div>
+  <p class="small muted" style="margin-top:8px">Oak Lab did not publish NetworkIDBD's equations. This uses Jakub Janiak's public reconstruction (Aug 2026): per-weight IDBD, with a scale-free meta-gradient, a tiny starting step size, step-size decay, and an overshoot bound. The network here is smaller (256 hidden units instead of 10,000) and the digits are drawn seven-segment style.</p>
+</div>
+
+<script type="module">
+import { NetSGD, NetworkIDBD } from '../oak.js';
+import { NoisyDigits } from '../envs.js';
+import { $, hidpi, ema, speedButtons, loop } from '../ui.js';
+
+const SIZE = 32, HID = 256;
+let env, sgd, nid, playing = true, speed = 10, accS, accN, last = null, steps = 0, creditS = null, creditN = null;
+
+function reset() {
+  env = new NoisyDigits({ size: SIZE, pNoise: +$('noise').value, seed: (Math.random() * 1e9) | 0 });
+  const seed = (Math.random() * 1e9) | 0;
+  sgd = new NetSGD(SIZE * SIZE, HID, { alpha: 3e-3, seed });
+  nid = new NetworkIDBD(SIZE * SIZE, HID, { seed, theta: +$('theta').value });
+  accS = ema(1 / 200); accN = ema(1 / 200); steps = 0; creditS = creditN = null;
+}
+function tick() {
+  const s = env.next();
+  const a = sgd.learn(s.active, s.target), b = nid.learn(s.active, s.target);
+  if (s.digit >= 0) { accS.add(Math.sign(a.y) === s.clean ? 1 : 0); accN.add(Math.sign(b.y) === s.clean ? 1 : 0); }
+  steps++;
+  if (s.digit >= 0 || !last || last.digit < 0) last = { ...s, yS: a.y, yN: b.y };
+}
+
+const inC = hidpi($('input')), mS = hidpi($('mapS')), mN = hidpi($('mapN'));
+function grid({ ctx, w, h }, fill) {
+  const c = w / SIZE; ctx.clearRect(0, 0, w, h);
+  for (let i = 0; i < SIZE * SIZE; i++) { const col = fill(i); if (col) { ctx.fillStyle = col; ctx.fillRect((i % SIZE) * c, Math.floor(i / SIZE) * c, c - 0.5, c - 0.5); } }
+  ctx.strokeStyle = '#2563eb'; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.5;
+  ctx.strokeRect(env.lo * c, env.lo * c, env.box * c, env.box * c); ctx.setLineDash([]);
+}
+function drawMap(target, credit, color) {
+  let used = 0, total = 0;
+  grid(target, (i) => {
+    const on = credit[i] > 2e-4;
+    if (!env.inCentre[i]) { total++; used += on; }
+    return on ? color : '#f3f4f6';
+  });
+  return used / total;
+}
+let frame = 0;
+function draw() {
+  if (last) {
+    const on = new Set(last.active);
+    grid(inC, (i) => (on.has(i) ? (env.inCentre[i] ? '#1f2328' : '#9ca3af') : '#f9fafb'));
+    const want = last.digit < 0 ? 'no digit (answer 0)' : `digit ${last.digit}: ${last.clean > 0 ? 'odd, answer +1' : 'even, answer −1'}`;
+    $('answer').innerHTML = `${want}<br><span class="muted">SGD says ${last.yS.toFixed(2)} · NetworkIDBD says ${last.yN.toFixed(2)}</span>`;
+  }
+  if (frame++ % 20 === 0) { creditS = sgd.credit(); creditN = nid.credit(); }
+  if (creditS) {
+    $('nS').textContent = `${Math.round(drawMap(mS, creditS, '#4b5563') * 100)}%`;
+    $('nN').textContent = `${Math.round(drawMap(mN, creditN, '#c2410c') * 100)}%`;
+  }
+  const f = (e) => (Number.isFinite(e.v) ? `${Math.round(e.v * 100)}%` : '–');
+  $('accS').textContent = f(accS); $('accN').textContent = f(accN); $('t').textContent = steps.toLocaleString();
+}
+
+$('reset').onclick = reset; $('noise').onchange = reset; $('theta').onchange = reset;
+$('play').onclick = () => { playing = !playing; $('play').textContent = playing ? 'Pause' : 'Play'; };
+speedButtons($('speeds'), [1, 10, 100, 1000], (v) => { speed = v; }, speed);
+reset();
+loop({ rate: 8, tick, draw, getSpeed: () => speed, isPlaying: () => playing });
+</script>
+</body>
+</html>

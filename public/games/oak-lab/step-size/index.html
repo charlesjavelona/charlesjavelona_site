@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weathervane: step-size optimization vs normalization</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<div class="card">
+  <h2>Weathervane</h2>
+  <p>A buoy drifts on the sea, and every reading of where it is comes with noise. Two boats try to sit on top of the buoy, and each one decides how far to move toward every new reading. That distance is its <b>step size</b>.</p>
+  <p class="what small">In calm weather the buoy hardly moves, so a good boat should take <b>small</b> steps and ignore the noisy readings. In a storm the buoy races off, so a good boat should take <b>big</b> steps. The gold mark shows the best possible step size for the current weather.<br>
+  <b>RMSProp</b> (grey) is the rule inside popular optimizers like Adam: it shrinks steps whenever errors get big. <b>IDBD</b> (orange) instead asks whether a bigger step would have reduced the error. Make a storm and see which boat's needle heads for the gold mark.</p>
+</div>
+
+<div class="card">
+  <div class="row">
+    <button id="play" class="primary">Pause</button>
+    <span class="small muted">Speed</span><span id="speeds" class="row" style="gap:4px"></span>
+    <button id="reset">Reset</button>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <span class="small muted">Weather</span>
+    <button data-w="0.1">Calm</button><button data-w="0.5">Breezy</button><button data-w="1.5">Windy</button><button data-w="3">Storm</button>
+    <label style="margin-left:8px"><input id="auto" type="checkbox"> change by itself</label>
+  </div>
+  <div class="slider"><label for="wind">Drift speed σ</label><input id="wind" type="range" min="0.05" max="3" step="0.05" value="0.1"><span id="windText" class="mono"></span></div>
+</div>
+
+<div class="card">
+  <h3>The sea <span class="small muted">(time runs left to right; newest on the right)</span></h3>
+  <canvas id="sea" width="680" height="220"></canvas>
+  <p class="small muted" style="margin-top:4px"><span class="key" style="background:#111;height:2px"></span>buoy (true position) <span style="color:#9ca3af">· noisy readings</span> <span class="key" style="background:#9ca3af;margin-left:8px"></span>RMSProp boat <span class="key" style="background:var(--new);margin-left:8px"></span>IDBD boat</p>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h3>Step-size gauges</h3>
+    <canvas id="gauge" width="320" height="170"></canvas>
+    <p class="small muted" style="margin-top:4px">The gold tick is the best step size for this weather (Sutton 1981). Closer is better.</p>
+  </div>
+  <div class="card">
+    <h3>Distance from the buoy</h3>
+    <p class="small muted">Average squared distance over recent steps. Lower is better.</p>
+    <div style="margin-top:6px"><span class="key" style="background:#9ca3af"></span>RMSProp <span id="dR" class="stat">–</span></div>
+    <div style="margin-top:6px"><span class="key" style="background:var(--new)"></span>IDBD <span id="dI" class="stat">–</span></div>
+    <div style="margin-top:6px"><span class="key" style="background:var(--gold)"></span>best fixed step <span id="dO" class="stat">–</span></div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Step size over time <span class="small muted">(log scale)</span></h3>
+  <canvas id="hist" width="680" height="160"></canvas>
+</div>
+
+<script type="module">
+import { IDBD, RMSProp, LMS, optimalTrackingAlpha } from '../oak.js';
+import { DriftStream } from '../envs.js';
+import { $, hidpi, lineChart, pushCapped, ema, speedButtons, loop, fmtAlpha } from '../ui.js';
+
+const SEA = 240;
+let s, I, R, O, sea, hA, playing = true, speed = 10, dI, dR, dO, sinceWeather = 0;
+
+function reset() {
+  s = new DriftStream({ sigma: +$('wind').value, seed: (Math.random() * 1e9) | 0 });
+  I = new IDBD(1, { alpha: 0.1, theta: 0.01 });
+  R = new RMSProp(1, { eta: 0.1, gammaG: 0.01 });
+  O = new LMS(1, { alpha: optimalTrackingAlpha(s.sigma ** 2) });
+  sea = []; hA = { i: [], r: [], o: [] };
+  dI = ema(1 / 500); dR = ema(1 / 500); dO = ema(1 / 500);
+}
+function setWind(v) { $('wind').value = v; s.sigma = +v; O.alphaVal = optimalTrackingAlpha(s.sigma ** 2); $('windText').textContent = (+v).toFixed(2); sinceWeather = 0; }
+function tick() {
+  if ($('auto').checked && ++sinceWeather > 3000) setWind([0.1, 0.5, 1.5, 3][Math.floor(Math.random() * 4)]);
+  const { x, y, z } = s.next();
+  I.learn(x, y); R.learn(x, y); O.learn(x, y);
+  dI.add((I.w[0] - z) ** 2); dR.add((R.w[0] - z) ** 2); dO.add((O.w[0] - z) ** 2);
+  pushCapped(sea, { z, y, i: I.w[0], r: R.w[0] }, SEA);
+  if (s.r() < 0.1) { pushCapped(hA.i, I.alpha(0), 400); pushCapped(hA.r, R.alpha(0), 400); pushCapped(hA.o, optimalTrackingAlpha(s.sigma ** 2), 400); }
+}
+
+const seaC = hidpi($('sea')), gC = hidpi($('gauge')), hC = hidpi($('hist'));
+function drawSea() {
+  const { ctx, w, h } = seaC; ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = '#eff6ff'; ctx.fillRect(0, 0, w, h);
+  if (sea.length < 2) return;
+  let c = sea[sea.length - 1].z, span = 8 + 4 * s.sigma;
+  for (const p of sea) span = Math.max(span, Math.abs(p.z - c) * 1.3 + 3);
+  const X = (k) => (k / (SEA - 1)) * (w - 30), Y = (v) => h / 2 - ((v - c) / span) * (h / 2 - 8);
+  ctx.fillStyle = '#9ca3af';
+  sea.forEach((p, k) => { ctx.fillRect(X(k) - 1, Y(p.y) - 1, 2, 2); });
+  const path = (key, color, wid, dash) => { ctx.strokeStyle = color; ctx.lineWidth = wid; ctx.setLineDash(dash || []); ctx.beginPath();
+    sea.forEach((p, k) => (k ? ctx.lineTo(X(k), Y(p[key])) : ctx.moveTo(X(k), Y(p[key])))); ctx.stroke(); ctx.setLineDash([]); };
+  path('z', '#111', 1.5, [4, 3]); path('r', '#9ca3af', 2); path('i', '#c2410c', 2);
+  const last = sea[sea.length - 1], xe = X(sea.length - 1);
+  const boat = (v, color) => { ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(xe + 4, Y(v) - 5); ctx.lineTo(xe + 22, Y(v) - 5); ctx.lineTo(xe + 17, Y(v) + 4); ctx.lineTo(xe + 9, Y(v) + 4); ctx.closePath(); ctx.fill(); };
+  boat(last.r, '#9ca3af'); boat(last.i, '#c2410c');
+  ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(xe, Y(last.z), 5, 0, Math.PI * 2); ctx.fill();
+}
+function drawGauge() {
+  const { ctx, w, h } = gC; ctx.clearRect(0, 0, w, h);
+  const LO = -3, HI = 0, x0 = 70, x1 = w - 14, X = (a) => x0 + ((Math.min(HI, Math.max(LO, Math.log10(a))) - LO) / (HI - LO)) * (x1 - x0);
+  const opt = optimalTrackingAlpha(s.sigma ** 2);
+  ctx.font = '10px system-ui'; ctx.fillStyle = '#9ca3af'; ctx.textAlign = 'center';
+  for (const e of [-3, -2, -1, 0]) { ctx.fillText(e === 0 ? '1' : `0.${'0'.repeat(-e - 1)}1`, X(10 ** e), h - 6); ctx.strokeStyle = '#f3f4f6'; ctx.beginPath(); ctx.moveTo(X(10 ** e), 10); ctx.lineTo(X(10 ** e), h - 18); ctx.stroke(); }
+  [['RMSProp', R.alpha(0), '#9ca3af', 40], ['IDBD', I.alpha(0), '#c2410c', 100]].forEach(([name, a, color, y]) => {
+    ctx.fillStyle = '#e5e7eb'; ctx.fillRect(x0, y - 6, x1 - x0, 12);
+    ctx.fillStyle = color; ctx.fillRect(x0, y - 6, X(a) - x0, 12);
+    ctx.fillStyle = '#ca8a04'; ctx.fillRect(X(opt) - 2, y - 12, 4, 24);
+    ctx.fillStyle = '#1f2328'; ctx.textAlign = 'left'; ctx.font = '600 11px system-ui'; ctx.fillText(name, 4, y + 4);
+    ctx.font = '10px system-ui'; ctx.fillStyle = '#6b7280'; ctx.fillText(`α = ${fmtAlpha(a)}`, x0, y + 20);
+  });
+}
+function draw() {
+  drawSea(); drawGauge();
+  lineChart(hC, [{ data: hA.o, color: '#ca8a04', width: 2, dash: [4, 3] }, { data: hA.r, color: '#9ca3af', width: 2 }, { data: hA.i, color: '#c2410c', width: 2 }], { lo: 1e-3, hi: 1.2, log: true });
+  $('dI').textContent = dI.v.toFixed(2); $('dR').textContent = dR.v.toFixed(2); $('dO').textContent = dO.v.toFixed(2);
+}
+
+document.querySelectorAll('[data-w]').forEach((b) => (b.onclick = () => setWind(b.dataset.w)));
+$('wind').oninput = () => setWind($('wind').value);
+$('reset').onclick = () => { reset(); setWind($('wind').value); };
+$('play').onclick = () => { playing = !playing; $('play').textContent = playing ? 'Pause' : 'Play'; };
+speedButtons($('speeds'), [1, 10, 100], (v) => { speed = v; }, speed);
+reset(); setWind($('wind').value);
+loop({ rate: 20, tick, draw, getSpeed: () => speed, isPlaying: () => playing });
+</script>
+</body>
+</html>

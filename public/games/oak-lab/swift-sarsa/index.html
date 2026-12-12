@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skinner Box: Swift-Sarsa</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<div class="card">
+  <h2>Skinner Box</h2>
+  <p>Now the learner has to <b>act</b>, not just predict. Every so often a <span style="color:#dc2626">red</span> or <span style="color:#2563eb">blue</span> cue lamp lights up. Pulling the lever of the same colour <b>right then</b> drops a food pellet a few moments later. Any other move does nothing. Hundreds of grey lamps also flicker at random and mean nothing.</p>
+  <p class="what small">Both boxes see exactly the same lamps. <b>Left:</b> classic True Online Sarsa(λ) with one fixed step size. <b>Right:</b> <b>Swift-Sarsa</b> (Javed &amp; Sutton 2025), which is SwiftTD's three ideas applied to choosing actions. Turn the step size up and see which box keeps earning pellets.</p>
+</div>
+
+<div class="card">
+  <div class="row">
+    <button id="play" class="primary">Pause</button>
+    <span class="small muted">Speed</span><span id="speeds" class="row" style="gap:4px"></span>
+    <button id="reset">Reset both</button>
+  </div>
+  <div class="slider"><label for="alpha">Step size α</label><input id="alpha" type="range" min="-3" max="0" step="0.25" value="-1"><span id="alphaText" class="mono"></span></div>
+  <div class="row" style="margin-top:8px">
+    <label for="dis">Random grey lamps</label>
+    <select id="dis"><option>0</option><option>200</option><option selected>1000</option><option>3000</option></select>
+    <span class="small muted">Changing either setting restarts both boxes. Swift-Sarsa only uses α as a starting point.</span>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="card"><h3><span class="key" style="background:var(--old)"></span>Fixed step size</h3><canvas id="boxA" width="320" height="300"></canvas>
+    <p class="small" style="margin-top:6px">Answered <span id="rateA" class="stat">–</span> <span class="small muted">of recent cues</span></p></div>
+  <div class="card"><h3><span class="key" style="background:var(--new)"></span>Swift-Sarsa</h3><canvas id="boxB" width="320" height="300"></canvas>
+    <p class="small" style="margin-top:6px">Answered <span id="rateB" class="stat">–</span> <span class="small muted">of recent cues</span></p></div>
+</div>
+
+<div class="card">
+  <h3>Share of cues answered with the right lever</h3>
+  <p class="small muted">A random agent scores about 33%. A perfect one scores 100%; the softmax policy (temperature 0.1, as in the paper) still explores a little.</p>
+  <canvas id="chart" width="680" height="150"></canvas>
+</div>
+
+<div class="card">
+  <h3>Inside Swift-Sarsa</h3>
+  <p class="small muted">Average step size Swift-Sarsa gives the cue lamps (for their matching lever) and the grey lamps. The overshoot bound fired on <span id="bound" class="mono">–</span> of recent steps.</p>
+  <p class="small what">Two things to try. <b>Large α (0.1):</b> the fixed box falls to chance, while Swift-Sarsa keeps going because its <i>overshoot bound</i> scales down every update that would overshoot. Here the bound does most of the work. <b>Small α (0.001):</b> both boxes learn, but look at this chart: Swift-Sarsa raises the cue lamps' step sizes about 10× above the grey lamps'. That is the per-input step-size learning, sorting signal from noise by itself.</p>
+  <canvas id="alphas" width="680" height="130"></canvas>
+  <p class="small muted" style="margin-top:4px"><span class="key" style="background:var(--new)"></span>cue lamps <span class="key" style="background:#a8a29e;margin-left:8px"></span>grey lamps</p>
+</div>
+
+<script type="module">
+import { SwiftSarsa } from '../oak.js';
+import { OperantBox } from '../envs.js';
+import { $, hidpi, lineChart, pushCapped, ema, speedButtons, loop, fmtAlpha } from '../ui.js';
+
+const HP = { gamma: 0.9, lambda: 0.9, temperature: 0.1 };
+let A, B, playing = true, speed = 1, hist, aHist, boundE;
+
+function makeSide(learnerOpts, seed, dis) {
+  const box = new OperantBox({ distractors: dis, seed });
+  const L = new SwiftSarsa(box.n, box.nActions, { ...HP, ...learnerOpts });
+  return { box, L, action: 0, last: { active: [], reward: 0 }, rate: ema(1 / 40), cueSeen: -1, pellets: [], lastAct: 0, lastCue: -1 };
+}
+function reset() {
+  const seed = (Math.random() * 1e9) | 0, dis = +$('dis').value, alpha = 10 ** +$('alpha').value;
+  A = makeSide({ alpha, eta: 1e9, decay: 1, theta: 0 }, seed, dis);            // True Online Sarsa(λ)
+  B = makeSide({ alpha, eta: 1.0, decay: 0.999, theta: 1e-2 }, seed, dis);     // Swift-Sarsa
+  hist = { a: [], b: [] }; aHist = { cue: [], noise: [] }; boundE = ema(1 / 300);
+}
+function stepSide(S) {
+  const wasCue = S.box.cue;
+  const { active, reward } = S.box.step(S.action);
+  if (wasCue >= 0) S.rate.add(S.action === wasCue + 1 ? 1 : 0);
+  if (reward > 0) S.pellets.push({ t: 0 });
+  S.lastAct = S.action; S.lastCue = wasCue;
+  S.action = S.L.step(active, reward);
+  S.last = { active, reward };
+}
+let ticks = 0;
+function tick() {
+  stepSide(A); stepSide(B);
+  boundE.add(B.L.boundFired ? 1 : 0);
+  if (++ticks % 25 === 0) {
+    pushCapped(hist.a, A.rate.v, 300); pushCapped(hist.b, B.rate.v, 300);
+    const L = B.L, m = B.box.m; let c = 0; for (let k = 0; k < m; k++) c += L.alpha(k + 1, k) / m;
+    let d = 0, n = 0; for (let i = m; i < B.box.n; i += Math.max(1, Math.floor(B.box.distractors / 200))) { d += L.alpha(1, i); n++; }
+    pushCapped(aHist.cue, c, 300); pushCapped(aHist.noise, n ? d / n : NaN, 300);
+  }
+}
+
+const cA = hidpi($('boxA')), cB = hidpi($('boxB')), chart = hidpi($('chart')), al = hidpi($('alphas'));
+const LEVERS = [['wait', '#9ca3af'], ['red', '#dc2626'], ['blue', '#2563eb']];
+function drawBox({ ctx, w, h }, S) {
+  ctx.clearRect(0, 0, w, h);
+  const { box, last } = S;
+  // cue lamps
+  const on = new Set(last.active);
+  [['#dc2626', 0], ['#2563eb', 1]].forEach(([col, k], j) => {
+    const x = w / 2 + (j ? 40 : -40);
+    ctx.beginPath(); ctx.arc(x, 34, 18, 0, Math.PI * 2);
+    ctx.fillStyle = on.has(k) ? col : '#f3f4f6'; ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.stroke();
+  });
+  // distractor grid
+  const nd = box.distractors, cols = Math.ceil(Math.sqrt(nd * 3)), rows = Math.ceil(nd / Math.max(cols, 1)), gx = 10, gy = 64, gw = w - 20, gh = 110;
+  const cw = gw / Math.max(cols, 1), chh = gh / Math.max(rows, 1);
+  ctx.fillStyle = '#f3f4f6'; ctx.fillRect(gx, gy, gw, gh);
+  ctx.fillStyle = '#6b7280';
+  for (const i of last.active) if (i >= box.m) { const k = i - box.m; ctx.fillRect(gx + (k % cols) * cw, gy + Math.floor(k / cols) * chh, Math.max(1.5, cw - 0.5), Math.max(1.5, chh - 0.5)); }
+  if (!nd) { ctx.fillStyle = '#9ca3af'; ctx.font = '11px system-ui'; ctx.textAlign = 'center'; ctx.fillText('no grey lamps', w / 2, gy + gh / 2); }
+  // levers
+  LEVERS.forEach(([name, col], a) => {
+    const x = 50 + a * ((w - 100) / 2), y = 210, pulled = S.lastAct === a;
+    ctx.strokeStyle = col; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x, y + 28); ctx.lineTo(x + (pulled ? 0 : 14), y + (pulled ? 10 : 0)); ctx.stroke();
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x + (pulled ? 0 : 14), y + (pulled ? 10 : 0), 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#6b7280'; ctx.font = '10px system-ui'; ctx.textAlign = 'center'; ctx.fillText(name, x, y + 42);
+  });
+  // food tray and pellets (only the latest few are drawn, so fast play doesn't pile up)
+  const tx = w - 70;
+  ctx.fillStyle = '#e5e7eb'; ctx.fillRect(tx - 30, h - 44, 60, 8);
+  S.pellets = S.pellets.filter((p) => (p.t += 1) < 30).slice(-4);
+  S.pellets.forEach((p, k) => { ctx.fillStyle = '#92400e'; ctx.beginPath(); ctx.arc(tx - 15 + k * 10, h - 50 - Math.max(0, 30 - p.t * 2), 5, 0, Math.PI * 2); ctx.fill(); });
+  ctx.fillStyle = '#6b7280'; ctx.font = '11px system-ui'; ctx.textAlign = 'right';
+  ctx.fillText(`pellets ${box.rewards}`, w - 8, h - 8); ctx.textAlign = 'left'; ctx.fillText(`step ${box.t.toLocaleString()}`, 8, h - 8);
+}
+function draw() {
+  drawBox(cA, A); drawBox(cB, B);
+  lineChart(chart, [{ data: hist.a, color: '#9ca3af', width: 2 }, { data: hist.b, color: '#c2410c', width: 2 }], { lo: 0, hi: 1, refLines: [{ y: 1 / 3, label: 'random', dash: [3, 3] }] });
+  lineChart(al, [{ data: aHist.cue, color: '#c2410c', width: 2 }, { data: aHist.noise, color: '#a8a29e', width: 2 }], { lo: 1e-4, hi: 1, log: true,
+    refLines: [{ y: 1e-3, label: '0.001' }, { y: 1e-2, label: '0.01' }, { y: 1e-1, label: '0.1' }] });
+  const f = (v) => (Number.isFinite(v) ? `${Math.round(v * 100)}%` : '–');
+  $('rateA').textContent = f(A.rate.v); $('rateB').textContent = f(B.rate.v); $('bound').textContent = f(boundE.v);
+}
+
+const show = () => { $('alphaText').textContent = fmtAlpha(10 ** +$('alpha').value); };
+$('alpha').oninput = show; $('alpha').onchange = reset; $('dis').onchange = reset; $('reset').onclick = reset;
+$('play').onclick = () => { playing = !playing; $('play').textContent = playing ? 'Pause' : 'Play'; };
+speedButtons($('speeds'), [1, 10, 100, 1000], (v) => { speed = v; }, speed);
+show(); reset();
+loop({ rate: 8, tick, draw, getSpeed: () => speed, isPlaying: () => playing });
+</script>
+</body>
+</html>
