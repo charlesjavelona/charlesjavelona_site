@@ -30,7 +30,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
     <>
       <PostArticle title={post.title} date={post.date} html={post.content} />
       {/* Only offered once notes can actually reach the owner. */}
-      {alertConfigured() && <NoteBox slug={post.slug} />}
+      {(await alertConfigured()) && <NoteBox slug={post.slug} />}
     </>
   );
 }

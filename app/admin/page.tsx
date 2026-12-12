@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { listPostSummaries, listPosts, type PostSummary } from '@/lib/postStore';
 import { logout } from './actions';
+import { NOTES_REPO } from '@/lib/alert';
 import PostList from './PostList';
 
 export default async function AdminHome() {
@@ -18,6 +19,15 @@ export default async function AdminHome() {
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-normal">Editor</h1>
         <div className="flex gap-3 text-sm">
+          <a
+            href={`https://github.com/${NOTES_REPO}/issues`}
+            target="_blank"
+            rel="noreferrer"
+            className="border border-border rounded px-3 py-1.5 hover:bg-muted"
+            title="Reader notes and sign-in alerts (private GitHub repo)"
+          >
+            Notes ↗
+          </a>
           <Link href="/admin/edit/new" className="rounded px-3 py-1.5 bg-foreground text-background">
             New post
           </Link>

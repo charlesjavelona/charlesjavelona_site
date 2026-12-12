@@ -30,7 +30,7 @@ export async function sendNote(input: {
   if (!message) return { ok: false, error: 'Write a note first.' };
   if (message.length > 5000) return { ok: false, error: 'Please keep it under 5,000 characters.' };
   if (email && !EMAIL_RE.test(email)) return { ok: false, error: 'That email address looks off.' };
-  if (!alertConfigured()) return { ok: false, error: 'Notes are not set up yet.' };
+  if (!(await alertConfigured())) return { ok: false, error: 'Notes are not set up yet.' };
 
   const post = (await getAllBlogPosts()).find((p) => p.slug === input.slug);
   if (!post) return { ok: false, error: 'That post was not found.' };
@@ -66,7 +66,7 @@ export async function sendNote(input: {
 
   const delivered = await sendAlert(`Note on “${post.title}”`, body, {
     replyTo: email || undefined,
-    tag: 'envelope',
+    kind: 'note',
     priority: 'default',
   });
   return delivered ? { ok: true } : { ok: false, error: 'Your note could not be sent. Please try again later.' };
