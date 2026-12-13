@@ -13,15 +13,16 @@ const items: Item[] = [
   {
     title: "Won a humanoid robotics competition with my team ($4K).",
     detail: "Built an end-to-end pipeline for a Unitree G1 to play soccer: pick up the ball, dodge people, throw it.",
-    url: "https://x.com/aryanmangal769/status/2078922785611796627",
+    url: "/projects#g1-soccer",
   },
   {
     title: "Won a trip to Vegas to pitch Microsoft's head of AI.",
     detail: "Built an AI assistant that ordered beer through Uber Eats, live, during the pitch.",
-    url: "https://www.linkedin.com/posts/charlesjavelona_thrilled-to-share-that-our-team-won-a-ugcPost-7292308419447865346-bR2b/",
+    url: "/projects#beer-agent",
   },
   {
     title: "Won an AMD-sponsored hackathon.",
+    url: "/projects#amd-spot-finder",
     detail: "Built a tool that finds cheap spot instances across AMD GPU cloud providers.",
   },
   {
@@ -43,7 +44,7 @@ export default function InterestingPage() {
           <li key={item.title}>
             <p className="font-semibold">
               {item.url ? (
-                <a href={item.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 decoration-muted-foreground/40 hover:decoration-foreground transition-colors">
+                <a href={item.url} {...(item.url.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="underline underline-offset-4 decoration-muted-foreground/40 hover:decoration-foreground transition-colors">
                   {item.title}
                 </a>
               ) : (
