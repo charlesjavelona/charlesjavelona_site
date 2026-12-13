@@ -31,6 +31,9 @@ export default async function AdminHome() {
           <Link href="/admin/edit/research" className="border border-border rounded px-3 py-1.5 hover:bg-muted">
             Research page
           </Link>
+          <Link href="/admin/edit/projects" className="border border-border rounded px-3 py-1.5 hover:bg-muted">
+            Projects page
+          </Link>
           <Link href="/admin/edit/new" className="rounded px-3 py-1.5 bg-foreground text-background">
             New post
           </Link>

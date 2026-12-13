@@ -17,8 +17,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export default async function BlogPost({ params }: { params: Promise<{ slug: string }> }) {
-  // posts/research.md is the Research page's content, not a post.
-  if ((await params).slug === 'research') redirect('/research');
+  // posts/research.md and posts/projects.md hold page content, not posts.
+  const { slug: pageSlug } = await params;
+  if (pageSlug === 'research' || pageSlug === 'projects') redirect(`/${pageSlug}`);
   const post = await findPost(params);
   if (!post) {
     // A post that moved: send old links to its new URL.
