@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { readPost } from '@/lib/postStore';
 import Editor from './Editor';
 import { SECTIONS } from '@/lib/frontmatter';
+import { PROJECT_TEMPLATE, RESEARCH_TEMPLATE } from '@/lib/templates';
 
 // Gives the writing assistant time to answer.
 export const maxDuration = 60; // the Vercel Hobby plan maximum
@@ -12,7 +13,7 @@ date: ${date}
 draft: true${section ? `\nsection: ${section}` : ''}
 ---
 
-`;
+${section === 'research' ? RESEARCH_TEMPLATE : section === 'projects' ? PROJECT_TEMPLATE : ''}`;
 
 export default async function EditPage({
   params,

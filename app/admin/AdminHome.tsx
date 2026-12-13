@@ -54,6 +54,9 @@ export default async function AdminHome({ section }: { section: Section }) {
           >
             Notes ↗
           </a>
+          <Link href="/admin/guide" className="border border-border rounded px-3 py-1.5 hover:bg-muted">
+            Thinking guide
+          </Link>
           {section && (
             <Link href={`/admin/edit/${section}`} className="border border-border rounded px-3 py-1.5 hover:bg-muted">
               Edit page intro
