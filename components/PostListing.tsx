@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { BlogPost } from '@/lib/markdown';
+import { postPath } from '@/lib/frontmatter';
 
 // The dated list of posts used by Writing, Research and Projects.
 export default function PostListing({ posts }: { posts: BlogPost[] }) {
@@ -17,7 +18,7 @@ export default function PostListing({ posts }: { posts: BlogPost[] }) {
             </time>
             <div className="flex-1">
               <h2 className="text-lg font-normal mb-1">
-                <Link href={`/posts/${post.slug}`} className="hover:underline transition-colors">
+                <Link href={postPath(post.slug, post.section)} className="hover:underline transition-colors">
                   {post.title}
                 </Link>
                 {post.draft && <span className="ml-2 text-xs text-orange-500 font-medium">[DRAFT]</span>}

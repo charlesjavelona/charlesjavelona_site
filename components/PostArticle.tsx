@@ -1,4 +1,4 @@
-// The published post layout. Used by /posts/[slug] and by the editor preview,
+// The published post layout. Used by the post pages and by the editor preview,
 // so the preview matches the live page.
 export default function PostArticle({ title, date, html }: { title: string; date: string; html: string }) {
   return (

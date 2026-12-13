@@ -4,6 +4,7 @@ import { headers } from 'next/headers';
 import { alertConfigured, sendAlert } from '@/lib/alert';
 import { increment } from '@/lib/loginGuard';
 import { getAllBlogPosts } from '@/lib/markdown';
+import { postPath } from '@/lib/frontmatter';
 
 export type NoteResult = { ok: true } | { ok: false; error: string };
 
@@ -58,7 +59,7 @@ export async function sendNote(input: {
     '',
     '—',
     `From: ${name || 'Anonymous'}${email ? ` <${email}>` : ''}`,
-    `Post: https://www.charlesjavelona.com/posts/${post.slug}`,
+    `Post: https://www.charlesjavelona.com${postPath(post.slug, post.section)}`,
     place ? `Location: ${place}` : '',
   ]
     .filter((l) => l !== '')

@@ -50,6 +50,11 @@ function sectionOf(value: string | undefined): Section {
   return (SECTIONS as readonly string[]).includes(value ?? '') ? (value as Section) : null;
 }
 
+/** A post's address: Writing posts live under /posts, section posts under /research or /projects. */
+export function postPath(slug: string, section: Section): string {
+  return `/${section ?? 'posts'}/${slug}`;
+}
+
 export function postMeta(raw: string, slug: string) {
   const { fields, body } = splitPost(raw);
   return {

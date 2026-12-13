@@ -51,13 +51,13 @@ What each line below should say (made-up example):
 Matched / didn't match / your best guess why. "Didn't match" is fine; it's often the most interesting part.
 -->
 
-**[Oak Lab Explained](/posts/oak-lab-explained)**: five papers on continual learning, rebuilt from scratch as small interactive games.
+**[Oak Lab Explained](/research/oak-lab-explained)**: five papers on continual learning, rebuilt from scratch as small interactive games.
 
-1. [IDBD (1992)](/posts/oak-lab-explained-1-idbd): did my game match the paper? _(write here)_
-2. [Step-size optimization (2024)](/posts/oak-lab-explained-2-step-size): did my game match the paper? _(write here)_
-3. [SwiftTD (2024)](/posts/oak-lab-explained-3-swifttd): did my game match the paper? _(write here)_
-4. [Swift-Sarsa (2025)](/posts/oak-lab-explained-4-swift-sarsa): did my game match the paper? _(write here)_
-5. [NetworkIDBD (2026)](/posts/oak-lab-explained-5-networkidbd): did my game match the paper? _(write here)_
+1. [IDBD (1992)](/research/oak-lab-explained-1-idbd): did my game match the paper? _(write here)_
+2. [Step-size optimization (2024)](/research/oak-lab-explained-2-step-size): did my game match the paper? _(write here)_
+3. [SwiftTD (2024)](/research/oak-lab-explained-3-swifttd): did my game match the paper? _(write here)_
+4. [Swift-Sarsa (2025)](/research/oak-lab-explained-4-swift-sarsa): did my game match the paper? _(write here)_
+5. [NetworkIDBD (2026)](/research/oak-lab-explained-5-networkidbd): did my game match the paper? _(write here)_
 
 ## Original research
 

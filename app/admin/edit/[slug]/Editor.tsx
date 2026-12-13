@@ -14,7 +14,7 @@ import Link from 'next/link';
 import { marked } from 'marked';
 import PostArticle from '@/components/PostArticle';
 import { stripHidden } from '@/lib/hidden';
-import { type Fields, getField, joinPost, setField, splitPost } from '@/lib/frontmatter';
+import { type Fields, getField, joinPost, postPath, setField, splitPost } from '@/lib/frontmatter';
 import { askNeon, removePost, renamePost, savePost, uploadImage } from '../../actions';
 
 type Props = {
@@ -620,7 +620,7 @@ export default function Editor({ initialSlug, initialRaw, initialSha, isNew }: P
         <div className="ml-auto flex items-center gap-3">
           {canViewLive && (
             <a
-              href={`/posts/${slug}`}
+              href={postPath(slug, section === 'research' || section === 'projects' ? section : null)}
               target="_blank"
               rel="noreferrer"
               className="text-muted-foreground hover:text-foreground"
