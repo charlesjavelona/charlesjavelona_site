@@ -2,10 +2,10 @@
 import { marked } from 'marked';
 import fs from 'fs';
 import path from 'path';
-import { postMeta } from './frontmatter';
+import { postMeta, type Section } from './frontmatter';
 import { stripHidden } from './hidden';
 
-interface BlogPost {
+export interface BlogPost {
   title: string;
   date: string;
   content: string;
@@ -13,13 +13,14 @@ interface BlogPost {
   draft: boolean;
   unlisted: boolean;
   previousUrls: string[];
+  section: Section;
 }
 
 export async function getMarkdownContent(filename: string): Promise<BlogPost> {
   const filePath = path.join(process.cwd(), 'posts', filename);
   const fileContent = fs.readFileSync(filePath, 'utf8');
   const slug = filename.replace('.md', '');
-  const { title, date, draft, unlisted, previousUrls, body } = postMeta(fileContent, slug);
+  const { title, date, draft, unlisted, previousUrls, section, body } = postMeta(fileContent, slug);
 
   return {
     title,
@@ -29,6 +30,7 @@ export async function getMarkdownContent(filename: string): Promise<BlogPost> {
     draft,
     unlisted,
     previousUrls,
+    section,
   };
 }
 
@@ -42,4 +44,11 @@ export async function getAllBlogPosts(): Promise<BlogPost[]> {
   const posts = await Promise.all(files.map(file => getMarkdownContent(file)));
   const isDev = process.env.NODE_ENV === 'development';
   return posts.filter(post => isDev || !post.draft);
+}
+
+/** Listed posts for one page (Writing when section is null), newest first. */
+export async function getListedPosts(section: Section): Promise<BlogPost[]> {
+  return (await getAllBlogPosts())
+    .filter((p) => !p.unlisted && p.section === section)
+    .sort((a, b) => b.date.localeCompare(a.date));
 }

@@ -3,6 +3,7 @@ title: Oak Lab Explained, Part 0: What Are They Trying to Do?
 date: 2026-12-11
 tag: ai
 unlisted: true
+section: research
 ---
 
 *Worksheet: write this one **last**, after Parts 1–5. Delete this line when it's done.*

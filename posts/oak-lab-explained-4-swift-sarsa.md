@@ -3,6 +3,7 @@ title: Oak Lab Explained, Part 4: Swift-Sarsa (Javed & Sutton, 2025)
 date: 2026-12-11
 tag: ai
 unlisted: true
+section: research
 ---
 *Worksheet: write this post yourself. Replace each _(write here)_ with your own words, and delete this line when it's done.*
 

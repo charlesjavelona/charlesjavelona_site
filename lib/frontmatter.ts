@@ -43,6 +43,13 @@ export function setField(fields: Fields, key: string, value: string | null): Fie
   return [...fields, [key, value]];
 }
 
+export const SECTIONS = ['research', 'projects'] as const;
+export type Section = (typeof SECTIONS)[number] | null;
+
+function sectionOf(value: string | undefined): Section {
+  return (SECTIONS as readonly string[]).includes(value ?? '') ? (value as Section) : null;
+}
+
 export function postMeta(raw: string, slug: string) {
   const { fields, body } = splitPost(raw);
   return {
@@ -51,6 +58,8 @@ export function postMeta(raw: string, slug: string) {
     draft: getField(fields, 'draft') === 'true',
     /** Live at its link, but left out of the Writing list and search engines. */
     unlisted: getField(fields, 'unlisted') === 'true',
+    /** Which page lists the post: Writing (none), Research or Projects. */
+    section: sectionOf(getField(fields, 'section')),
     /** Earlier URLs of this post, which redirect here. */
     previousUrls: (getField(fields, 'previous_urls') ?? '')
       .split(',')

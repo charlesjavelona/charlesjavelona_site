@@ -148,6 +148,7 @@ export default function Editor({ initialSlug, initialRaw, initialSha, isNew }: P
   const title = getField(fields, 'title') ?? '';
   const date = getField(fields, 'date') ?? '';
   const tag = getField(fields, 'tag') ?? '';
+  const section = getField(fields, 'section') ?? '';
   const draft = getField(fields, 'draft') === 'true';
   const unlisted = getField(fields, 'unlisted') === 'true';
   const visibility = draft ? 'draft' : unlisted ? 'unlisted' : 'live';
@@ -680,6 +681,18 @@ export default function Editor({ initialSlug, initialRaw, initialSha, isNew }: P
             placeholder="none"
             className="w-28 bg-transparent border-b border-transparent focus:border-border outline-none py-1"
           />
+        </label>
+        <label className="flex items-center gap-2">
+          <span className="text-muted-foreground">Section</span>
+          <select
+            value={section}
+            onChange={(e) => updateField('section', e.target.value || null)}
+            className="border border-border rounded px-2 py-1 bg-background"
+          >
+            <option value="">Writing</option>
+            <option value="research">Research</option>
+            <option value="projects">Projects</option>
+          </select>
         </label>
         <label className="flex items-center gap-2">
           <span className="text-muted-foreground">Visibility</span>
