@@ -17,6 +17,77 @@ function guideNote(title: string, ask: string[], people: { md: string }[]): stri
   ].join('\n');
 }
 
+// Research is wandering toward a discovery: where could this tech go?
+const WANDERING = `## Wandering
+
+<!--
+PRIVATE NOTES: never published.
+
+Research isn't only the plan. Keep a running list of things that surprised you, even off-topic ones.
+Your belief gives the wandering a direction. The wandering finds what the belief couldn't predict.
+
+- Stanley & Lehman, "Why Greatness Cannot Be Planned" (2015): ambitious goals mislead you, because the
+  stepping stones to them don't look like the goal. Vacuum tubes weren't invented to build computers.
+  Follow what's interesting, one stepping stone at a time.
+  Review: https://doi.org/10.1007/s10710-015-9250-8
+- Feynman, "Surely You're Joking, Mr. Feynman!" (1985): burned out, he decided to play with physics for fun.
+  He worked out why a plate thrown in the Cornell cafeteria wobbled. "The diagrams and the whole business
+  that I got the Nobel Prize for came from that piddling around with the wobbling plate."
+  Excerpt: https://www.asc.ohio-state.edu/kilcup.1/262/feynman.html
+- Paul Graham, "How to Get Startup Ideas" (2012), note 6: keep a journal, and each night list "the gaps and
+  anomalies you'd noticed that day." That's this section.
+  https://paulgraham.com/startupideas.html
+
+Ask:
+- What surprised me? What didn't match, and do I want to know why more than I want to move on?
+- If this idea works much better than the paper shows, what becomes possible?
+- What's the next stepping stone, even if I can't see where it leads?
+
+Example (made-up):
+"Surprise: IDBD learned to ignore the noisy input on its own, and I never told it which one was noise.
+Could that work as a cheap way to find which sensors a robot can trust? Stepping stone: try it with 100 inputs."
+-->
+
+**Surprises:** _(What didn't go the way I expected?)_
+
+**Where this could go:** _(If it works far better than the paper shows, what becomes possible?)_
+
+**Next stepping stone:** _(One small thing to try because it's interesting, not because it's on the plan.)_
+`;
+
+// Projects look at where the world is going: what will people need?
+const WHERE_THE_WORLD_IS_GOING = `## Where the world is going
+
+<!--
+PRIVATE NOTES: never published.
+
+- Paul Graham, "How to Get Startup Ideas" (2012): "Live in the future, then build what's missing."
+  The verb is "notice", not "think up". Ask: what would I pay for right now?
+  https://paulgraham.com/startupideas.html
+- Jeff Bezos, re:Invent fireside chat (2012): people ask what will change in the next 10 years, but rarely
+  what won't. Customers will always want low prices, fast delivery and a big selection, so build on that.
+  https://www.youtube.com/watch?v=O4MtQGRIIuA
+- Elon Musk: pick where the world has to end up (sustainable energy), then work backwards to what has to
+  be built first. The Tesla master plan (2006) is this in four steps.
+
+Ask:
+- What's changing? What's getting cheaper fast? (Graham's example: gene sequencing and 3D printing.)
+- What won't change, whatever happens?
+- What's missing that I'd use myself today?
+
+Example (made-up):
+"Changing: robot arms cost a tenth of what they did five years ago. Won't change: farms need fruit picked
+on time. Missing: an arm a small farm can set up in a day without an engineer."
+-->
+
+**What's changing:** _(What's getting cheaper, faster or newly possible?)_
+
+**What won't change:** _(What will people still want in 10 years?)_
+
+**What's missing:** _(What would I use myself today if someone built it?)_
+
+`;
+
 export const RESEARCH_TEMPLATE =
   guideNote(
     'How the researchers think.',
@@ -26,7 +97,7 @@ export const RESEARCH_TEMPLATE =
       "Karpathy: what's the smallest version that tests the main claim? Can it overfit one tiny example?",
     ],
     RESEARCHERS,
-  ) + "**Paper:** _(title, authors, year, link)_\n\n## The question in one sentence\n\n_(What problem does the paper solve?)_\n\n## My belief going in\n\n_(What did I expect, and why? Write this before building anything.)_\n\n## What I rebuilt\n\n_(The smallest version that tests the main claim. Link to code.)_\n\n## Did it match?\n\n- **Matched:** _(what worked like the paper said)_\n- **Didn't match:** _(what didn't, and my best guess why)_\n\n## What I'd try next\n\n_(One experiment.)_\n\n## Takeaway\n\n_(One sentence I could defend without looking.)_\n";
+  ) + "**Paper:** _(title, authors, year, link)_\n\n## The question in one sentence\n\n_(What problem does the paper solve?)_\n\n## My belief going in\n\n_(What did I expect, and why? Write this before building anything.)_\n\n## What I rebuilt\n\n_(The smallest version that tests the main claim. Link to code.)_\n\n## Did it match?\n\n- **Matched:** _(what worked like the paper said)_\n- **Didn't match:** _(what didn't, and my best guess why)_\n\n## What I'd try next\n\n_(One experiment.)_\n\n## Takeaway\n\n_(One sentence I could defend without looking.)_\n\n" + WANDERING;
 
 export const PROJECT_TEMPLATE =
   guideNote(
@@ -38,4 +109,4 @@ export const PROJECT_TEMPLATE =
       'Brooks: did I test it in the real world, or only on paper or in a simulator?',
     ],
     ENTREPRENEURS,
-  ) + "**Project:** _(name)_ \u00b7 **Status:** _(idea / prototype / people using it)_\n\n## What I tried\n\n_(What you did since the last entry.)_\n\n## What I predicted\n\n_(Write this before you look at the result.)_\n\n## What happened\n\n_(Numbers, screenshots, failures. Failures count.)_\n\n## Elon step\n\n_(Which one this was: question requirements, delete, simplify, speed up, or automate. What did you cut?)_\n\n## Next\n\n_(The one thing you'll do next.)_\n";
+  ) + "**Project:** _(name)_ \u00b7 **Status:** _(idea / prototype / people using it)_\n\n" + WHERE_THE_WORLD_IS_GOING + "## What I tried\n\n_(What you did since the last entry.)_\n\n## What I predicted\n\n_(Write this before you look at the result.)_\n\n## What happened\n\n_(Numbers, screenshots, failures. Failures count.)_\n\n## Elon step\n\n_(Which one this was: question requirements, delete, simplify, speed up, or automate. What did you cut?)_\n\n## Next\n\n_(The one thing you'll do next.)_\n";
