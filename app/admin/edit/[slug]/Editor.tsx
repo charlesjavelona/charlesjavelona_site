@@ -149,6 +149,9 @@ export default function Editor({ initialSlug, initialRaw, initialSha, isNew }: P
   const date = getField(fields, 'date') ?? '';
   const tag = getField(fields, 'tag') ?? '';
   const section = getField(fields, 'section') ?? '';
+  // The section's post list: the post's own, or the page's for the Research/Projects intros.
+  const listSection = ['research', 'projects'].includes(section) ? section : ['research', 'projects'].includes(slug) ? slug : '';
+  const listHref = listSection ? `/admin/${listSection}` : '/admin';
   const draft = getField(fields, 'draft') === 'true';
   const unlisted = getField(fields, 'unlisted') === 'true';
   const visibility = draft ? 'draft' : unlisted ? 'unlisted' : 'live';
@@ -264,7 +267,7 @@ export default function Editor({ initialSlug, initialRaw, initialSha, isNew }: P
       }
       localStorage.removeItem(backupKey);
       setSaved(raw); // nothing left to warn about on leaving
-      router.replace('/admin');
+      router.replace(listHref);
     });
   };
 
@@ -567,8 +570,8 @@ export default function Editor({ initialSlug, initialRaw, initialSha, isNew }: P
     <div className="fixed inset-0 z-50 bg-background flex flex-col">
       {/* Top bar */}
       <header className="font-sans text-sm border-b border-border px-4 py-2 flex flex-wrap items-center gap-3">
-        <Link href="/admin" className="text-muted-foreground hover:text-foreground">
-          ← Posts
+        <Link href={listHref} className="text-muted-foreground hover:text-foreground">
+          ← {listSection === 'research' ? 'Research' : listSection === 'projects' ? 'Projects' : 'Writing'}
         </Link>
         <span className="text-muted-foreground">/</span>
         {isNew ? (

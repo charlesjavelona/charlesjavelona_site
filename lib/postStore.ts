@@ -4,7 +4,7 @@
 import 'server-only';
 import fs from 'fs/promises';
 import path from 'path';
-import { postMeta } from './frontmatter';
+import { postMeta, type Section } from './frontmatter';
 
 const REPO = process.env.GITHUB_REPO || 'charlesjavelona/charlesjavelona_site';
 const BRANCH = process.env.GITHUB_BRANCH || 'main';
@@ -114,6 +114,7 @@ export type PostSummary = {
   date: string;
   draft: boolean;
   unlisted: boolean;
+  section: Section;
   /** When the file was last saved (last commit, or file time locally). */
   savedAt: string | null;
 };
@@ -164,6 +165,7 @@ export async function listPostSummaries(): Promise<PostSummary[]> {
         date: meta.date,
         draft: meta.draft,
         unlisted: meta.unlisted,
+        section: meta.section,
         savedAt: repo.ref?.[`h${i}`]?.nodes?.[0]?.committedDate ?? null,
       };
     });
@@ -175,7 +177,7 @@ export async function listPostSummaries(): Promise<PostSummary[]> {
       const file = path.join(dir, `${slug}.md`);
       const [raw, stat] = await Promise.all([fs.readFile(file, 'utf8'), fs.stat(file)]);
       const meta = postMeta(raw, slug);
-      return { slug, title: meta.title, date: meta.date, draft: meta.draft, unlisted: meta.unlisted, savedAt: stat.mtime.toISOString() };
+      return { slug, title: meta.title, date: meta.date, draft: meta.draft, unlisted: meta.unlisted, section: meta.section, savedAt: stat.mtime.toISOString() };
     }),
   );
 }

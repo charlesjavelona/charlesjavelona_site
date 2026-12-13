@@ -1,24 +1,33 @@
 import { notFound } from 'next/navigation';
 import { readPost } from '@/lib/postStore';
 import Editor from './Editor';
+import { SECTIONS } from '@/lib/frontmatter';
 
 // Gives the writing assistant time to answer.
 export const maxDuration = 60; // the Vercel Hobby plan maximum
 
-const NEW_TEMPLATE = (date: string) => `---
+const NEW_TEMPLATE = (date: string, section: string | null) => `---
 title:
 date: ${date}
-draft: true
+draft: true${section ? `\nsection: ${section}` : ''}
 ---
 
 `;
 
-export default async function EditPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function EditPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ section?: string }>;
+}) {
   const { slug } = await params;
 
   if (slug === 'new') {
     const today = new Date().toISOString().split('T')[0];
-    return <Editor initialSlug="" initialRaw={NEW_TEMPLATE(today)} initialSha={null} isNew />;
+    const { section } = await searchParams;
+    const valid = (SECTIONS as readonly string[]).includes(section ?? '') ? section! : null;
+    return <Editor initialSlug="" initialRaw={NEW_TEMPLATE(today, valid)} initialSha={null} isNew />;
   }
 
   const post = await readPost(slug);
