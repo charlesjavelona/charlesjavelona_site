@@ -11,10 +11,6 @@ const items: Item[] = [
     url: "https://www.linkedin.com/posts/charlesjavelona_were-told-ai-robots-are-superior-to-human-controlled-ugcPost-7360702976736342016-fcNK/",
   },
   {
-    title: "Organized the first hackathon at my school.",
-    detail: "There weren't any, so I started one.",
-  },
-  {
     title: "Won a humanoid robotics competition with my team ($4K).",
     detail: "Built an end-to-end pipeline for a Unitree G1 to play soccer: pick up the ball, dodge people, throw it.",
     url: "https://x.com/aryanmangal769/status/2078922785611796627",
