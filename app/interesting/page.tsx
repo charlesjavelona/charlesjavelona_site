@@ -26,6 +26,7 @@ const items: Item[] = [
   },
   {
     title: "Won an AMD-sponsored hackathon.",
+    detail: "Built a tool that finds cheap spot instances across AMD GPU cloud providers.",
   },
   {
     title: "Won $10K at U of T and $5K at Sheridan pitch competitions.",
