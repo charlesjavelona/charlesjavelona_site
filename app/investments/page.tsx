@@ -151,18 +151,6 @@ export default function InvestmentsPage() {
           </tbody>
         </table>
       </div>
-
-      <p className="mt-10">
-        Want to join deal flow?{" "}
-        <a
-          href="https://angellist.com/s/chess-capital/Ik6hV"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="underline hover:text-muted-foreground"
-        >
-          Join Chess Capital on AngelList
-        </a>
-      </p>
     </>
   )
 }
