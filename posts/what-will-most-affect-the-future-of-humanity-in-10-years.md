@@ -66,20 +66,10 @@ Before diving further into the technologies that will shape the next decade - le
 
 12.) **Natural risks**: Asteroids, super volcanoes, gamma-ray bursts. These are real but very rare, roughly once every hundred thousand years or less.
 
-<!--
-## New Capabilities We can use to stir to good future
 
+## Steering Toward The Good Future
 
-## New Capabilities We need to enable to stir to good future
-
-
-
-
---
---
-
-
-First - this is a short list of the most important themes in the next 10 years
+Naming the dark paths is the first step. The harder question is how we actually steer toward a better future. None of the technologies coming in the next decade guarantee a good outcome—in fact, several of them can push us straight onto the dark branches if we aren't careful. Still, they are the main levers we have to avoid those traps and build a better world.
 
 1.) AI
  
@@ -95,6 +85,7 @@ First - this is a short list of the most important themes in the next 10 years
 
 7.) Energy
 
+<!--
 
 
 ## AI
