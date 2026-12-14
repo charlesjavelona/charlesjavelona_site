@@ -27,7 +27,11 @@ Every part:
 
 ## Why I'm doing this
 
+My belief is that AI should learn from experience by using new algorithms that update it's weights instead of humans hand curating dataset to train the next model. Through the series of lectures I hope to understand and get an intuition how to build AI models scratch while learning how to use Pytorch. So that I can go further in building new recipes in AI. 
+
 _(write here: what do you believe, and how does rebuilding GPT step by step test or sharpen it? Connect it to the Research page.)_
+
+
 
 ## The series
 
