@@ -59,6 +59,8 @@ Matched / didn't match / your best guess why. "Didn't match" is fine; it's often
 4. [Swift-Sarsa (2025)](/research/oak-lab-explained-4-swift-sarsa): did my game match the paper? _(write here)_
 5. [NetworkIDBD (2026)](/research/oak-lab-explained-5-networkidbd): did my game match the paper? _(write here)_
 
+**[Zero to Hero](/research/zero-to-hero)**: Karpathy's course, one post per paper it rebuilds, from backprop to GPT-2.
+
 ## Original research
 
 In progress.
