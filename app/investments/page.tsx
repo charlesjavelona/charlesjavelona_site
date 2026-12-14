@@ -76,7 +76,7 @@ const investments: Investment[] = [
     description: "New model architecture for chemistry that learns the way physics works, not the way language works",
     round: "Pre-seed",
     year: 2026,
-    raised: "$2.3M",
+    raised: "$4M",
     investors: ["Andreessen Horowitz (a16z)", "Lux Capital", "General Catalyst"],
   },
 ]
