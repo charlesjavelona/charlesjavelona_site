@@ -119,20 +119,3 @@ Sourcing is what you buy. Supply chain is who makes it, and where the bottleneck
 | Mood, social cues | seconds | Living neurons (experimental, like Iris) |
 
 Living neurons react in under a millisecond, but they sit in a lab far from the robot, so every call waits on the network. Times are rules of thumb, not measurements.
-
-## How this was made
-
-- **Sources:** company pages, press releases, papers and news, one layer at a time. Vendor sources first.
-- **Checking:** every source was opened and read against the claim it supports. Prices keep the date they were reported.
-- **No invented numbers:** nothing here is simulated or estimated. No one has published a benchmark of these brains controlling a robot.
-
-### What the check corrected
-
-| Claim before | What the source actually says |
-|--------------|-------------------------------|
-| RoboRouter paper withdrawn | Not withdrawn; v4, June 2026 |
-| Lava is a maintained Loihi framework | Archived May 13, 2026 |
-| FinalSpark costs $500/month | Now "Contact for pricing"; $500 was from 2024 |
-| Cortical Cloud $300/week | Reported June 2025; no price on vendor site |
-| TBC's model came "from rat neurons" | Press release says only "real neurons" |
-| Tesla ships to outside customers in about a year | Expected around the end of 2027 |
