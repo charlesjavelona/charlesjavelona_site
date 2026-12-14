@@ -1,12 +1,12 @@
 ---
-title: Choosing Good Quests In The Next 10 Years
+title: Humanity In The Next 10 Years
 date: 2026-12-05
 tag: humanity
 previous_urls: what-will-most-affect-the-future-of-humanity-in-50-years
 unlisted: true
 ---
 
-This post is an introspection of what I view are the most important themes that would affect the future of humanity. One framework to think about this as a tree topology where a series of branches that either move towards a good or bad future. This is where I want to spend time on to choose good quests.
+This post is an introspection of what I view are the most important themes that would affect the future of humanity. One framework is to think about this as a tree topology where a series of branches that either move towards a good or bad future. 
 
 
 
@@ -33,20 +33,22 @@ Today       Choice          Choice         10 years
 
 ```
 
-Given the above picture - the question that would always be needed to be revisited is how do we always move towards the branch of good future. Otherwise - we would fall into the dark future. A great extreme example of this is could be about burning fossil fuel. Entire countries and industries that leaned toward burning fossil fuels contributed to a warmer earth. For every 1 degrees increase every few years - earth  lead us to an earth that we cannot go back to. If we don't create a sustainable path to energy consumption - earth could die.
+Given the above picture - the question that would always be needed to be revisited is how do we always move towards the branch of good future. Otherwise - we would fall into the dark future. A great extreme example of this is fossil fuel use. Countries and industries that ran on coal, oil, and gas warmed the planet by more than a degree since the industrial revolution, and some of that damage, like melting ice sheets and rising seas, can't be undone. If we don't find a sustainable path for energy, we lock in a harsher world for everyone after us.
 
+A good quest is one that helps steer us away from one of these branches.
 
-Before diving further into the technologies that will shape the next decade - let's name dark branches to avoid.
+Before diving further into the technologies that will shape the next decade - let's name dark branches to avoid. The next 10 years is when we step onto these branches, even if the full damage lands much later.
 
-## Dark Futures We should Be Avoiding That Could Be A One Way Door:
+## Dark Futures 
+### Paths to avoid that could be one way door or leads to become irreversible overtime.
 
-1.) **Civilization without a mission**: Wandering individuals are unproductive and thus society stagnates. One may even argue that society can't survive overtime. (Theres a movie about that has a guy waking up in the future where everyone is dumb and water is replaced by mountain dew).  
+1.) **Civilization without a mission**: Wandering individuals are unproductive and thus society stagnates. One may even argue that society can't survive overtime. Think Idiocracy, where a man wakes up in a future so dumbed-down that people water crops with a sports drink.
 
 2.) **No one left to build**: More workers retire, young people don't go into specific labours such as manufacturing, hospitality, etc... and the need to do the know-how to make things disappears.
 
 3.) **Population decline**: Deaths overtake births and societies shrink and age faster than they can adapt.
 
-4.) **Wealth concentration**: A few companies own the compute and the models, and everyone else rents intelligence and loses bargaining power.
+4.) **Wealth concentration**: Rich and poor have a clear divide that it is harder to catch up as society.
 
 5.) **Fragile infrastructure**: Power grids, water, and finance are easy to hack, so one attack can take them down.
 
@@ -58,6 +60,11 @@ Before diving further into the technologies that will shape the next decade - le
 
 9.) **Misuse of synthetic biology**: Cheap biotech lets a small group engineer a pandemic.
 
+10.) **WW3**: A long war pushes one country to launch a nuclear weapon. Other countries retaliate with their own, and the launches continue until no one is left.
+
+11.) **Antibiotics stop working**: Drug-resistant infections spread faster than new drugs arrive, making routine infections and surgeries risky again.
+
+12.) **Natural risks**: Asteroids, super volcanoes, gamma-ray bursts. These are real but very rare, roughly once every hundred thousand years or less.
 
 <!--
 ## New Capabilities We can use to stir to good future
