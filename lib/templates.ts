@@ -17,6 +17,42 @@ function guideNote(title: string, ask: string[], people: { md: string }[]): stri
   ].join('\n');
 }
 
+// Look inside: what did the model actually learn? (Chris Olah)
+const ZOOM_IN = `## Zoom in
+
+<!--
+PRIVATE NOTES: never published.
+
+Don't stop at "did it match?". Open the model up and look at what it actually learned.
+
+- Chris Olah et al., "Zoom In: An Introduction to Circuits" (Distill, 2020): treat a trained network like an
+  organism under a microscope. Look at single neurons and the weights between them, and make claims
+  specific enough to be proven wrong ("features are connected by weights, forming circuits").
+  The closing: microscopes took off with Hooke's drawings of what he saw. "The discovery of cells was a
+  qualitative research result. That didn't stop it from changing the world."
+  https://distill.pub/2020/circuits/zoom-in/
+- Olah, "Research Taste Exercises" (2021): write down your prediction, and compare when someone else tries
+  your idea. https://colah.github.io/notes/taste/
+
+Ask:
+- What did the model learn inside: weights, step sizes, which inputs it listens to or ignores?
+- Can I draw it? One picture of what I saw.
+- One claim in one sentence that someone could prove wrong. What result would prove it wrong?
+
+Example (made-up):
+"I looked at the step sizes after 10,000 steps. The two useful inputs grew to about 0.1, the noisy ones shrank
+to almost 0. Claim: IDBD learns to ignore inputs whose weight never needs to change. It would be wrong if a
+noisy input with a fixed true weight still kept a big step size."
+-->
+
+**What I looked at:** _(Weights, step sizes, activations: what did the model actually learn?)_
+
+**Picture:** _(One drawing or screenshot of what I saw.)_
+
+**My claim:** _(One sentence someone could prove wrong, and the result that would prove it wrong.)_
+
+`;
+
 // Research is wandering toward a discovery: where could this tech go?
 const WANDERING = `## Wandering
 
@@ -97,7 +133,7 @@ export const RESEARCH_TEMPLATE =
       "Karpathy: what's the smallest version that tests the main claim? Can it overfit one tiny example?",
     ],
     RESEARCHERS,
-  ) + "**Paper:** _(title, authors, year, link)_\n\n## The question in one sentence\n\n_(What problem does the paper solve?)_\n\n## My belief going in\n\n_(What did I expect, and why? Write this before building anything.)_\n\n## What I rebuilt\n\n_(The smallest version that tests the main claim. Link to code.)_\n\n## Did it match?\n\n- **Matched:** _(what worked like the paper said)_\n- **Didn't match:** _(what didn't, and my best guess why)_\n\n## What I'd try next\n\n_(One experiment.)_\n\n## Takeaway\n\n_(One sentence I could defend without looking.)_\n\n" + WANDERING;
+  ) + "**Paper:** _(title, authors, year, link)_\n\n## The question in one sentence\n\n_(What problem does the paper solve?)_\n\n## My belief going in\n\n_(What did I expect, and why? Write this before building anything.)_\n\n## What I rebuilt\n\n_(The smallest version that tests the main claim. Link to code.)_\n\n## Did it match?\n\n- **Matched:** _(what worked like the paper said)_\n- **Didn't match:** _(what didn't, and my best guess why)_\n\n" + ZOOM_IN + "## What I'd try next\n\n_(One experiment.)_\n\n## Takeaway\n\n_(One sentence I could defend without looking.)_\n\n" + WANDERING;
 
 export const PROJECT_TEMPLATE =
   guideNote(
