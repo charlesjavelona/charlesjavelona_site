@@ -100,7 +100,7 @@ Naming the dark paths is the first step. The harder question is how we actually 
 
 ## Robotics
 
-1.) **Physical AI:** New architectures automate the movement of bits and atoms across manufacturing and logistics. Over 50 years, this drives down the cost of physical goods while displacing blue-collar labour at scale.
+1.) **Physical AI:** New architectures automate the movement of bits and atoms across manufacturing and logistics. Over 10 years, this drives down the cost of physical goods while displacing blue-collar labour at scale.
 
 
 ## Biotech/Lifespan
@@ -131,7 +131,7 @@ Naming the dark paths is the first step. The harder question is how we actually 
 
 1. **The mechanism (What changes):** Name the specific tech or shift and what it directly displaces.
 2. **The systemic shift (How the domain changes):** Explain the immediate structural or economic change in that industry.
-3. **The human consequence (Why it matters in 50 years):** Zoom out to the second-order effect on society, politics, cities, or daily life.
+3. **The human consequence (Why it matters in 10 years):** Zoom out to the second-order effect on society, politics, cities, or daily life.
 
 ### How Your Aligned Examples Fit It
 
@@ -146,7 +146,7 @@ Naming the dark paths is the first step. The harder question is how we actually 
 
 * **Physical AI:**
   * *Mechanism:* New architectures automate the movement of bits and atoms across manufacturing and logistics.
-  * *Systemic shift + Human consequence:* Over 50 years, this drives down the cost of physical goods while displacing blue-collar labour at scale.
+  * *Systemic shift + Human consequence:* Over 10 years, this drives down the cost of physical goods while displacing blue-collar labour at scale.
 
 * **Autonomy:**
   * *Mechanism:* Once regulatory friction is cleared, city and middle-mile autonomy becomes the default.
