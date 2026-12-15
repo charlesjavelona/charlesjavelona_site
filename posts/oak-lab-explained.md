@@ -23,6 +23,13 @@ section: research
 4. [Part 4: Swift-Sarsa](/posts/oak-lab-explained-4-swift-sarsa)
 5. [Part 5: NetworkIDBD](/posts/oak-lab-explained-5-networkidbd)
 
+## Related papers (not from Oak Lab)
+
+These share a direction with Oak Lab, not a method: networks that are more brain-like, where time matters. Oak Lab works on how a network keeps learning. These two change how the network itself is built.
+
+- [Continuous Thought Machines (Sakana AI, 2025)](https://pub.sakana.ai/ctm/): a network that "thinks" over internal time steps, using the timing between neurons to carry information. It's about how a network computes an answer, not how it keeps learning.
+- [Evolving Self-Assembling Neural Networks (Plantec et al., 2024)](https://arxiv.org/abs/2406.09787): a network that rewires itself from activity and reward, starting from random or even no connections. Closer to Oak Lab's goal, by a different route.
+
 ## What is Oak Lab trying to build?
 
 *Hint, if stuck:* what kind of data stream do Parts 2–5 learn from, and what human work (hand-tuning, curated datasets) are they trying to remove?
