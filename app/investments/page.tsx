@@ -12,6 +12,15 @@ type Investment = {
 
 const investments: Investment[] = [
   {
+    name: "Stealth",
+    sector: "AI",
+    description: "New model architecture for chemistry that learns the way physics works, not the way language works",
+    round: "Pre-seed",
+    year: 2026,
+    raised: "$5M",
+    investors: ["Andreessen Horowitz (a16z)", "Lux Capital", "General Catalyst"],
+  },
+  {
     name: "LarpGPT",
     sector: "Consumer",
     url: "https://larpgpt.com",
@@ -69,15 +78,6 @@ const investments: Investment[] = [
       source: "Forbes",
       url: "https://www.forbes.com/sites/davidprosser/2026/10/26/hiring-a-new-generation-of-hardware-engineers-with-colare",
     },
-  },
-  {
-    name: "Stealth",
-    sector: "AI",
-    description: "New model architecture for chemistry that learns the way physics works, not the way language works",
-    round: "Pre-seed",
-    year: 2026,
-    raised: "$4M",
-    investors: ["Andreessen Horowitz (a16z)", "Lux Capital", "General Catalyst"],
   },
 ]
 
