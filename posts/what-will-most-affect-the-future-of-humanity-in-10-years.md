@@ -69,7 +69,7 @@ Before diving further into the technologies that will shape the next decade - le
 
 ## Steering Toward The Good Future
 
-Naming the dark paths is the first step. The harder question is how we actually steer toward a better future. None of the technologies coming in the next decade guarantee a good outcome—in fact, several of them can push us straight onto the dark branches if we aren't careful. Still, they are the main levers we have to avoid those traps and build a better world.
+Naming the dark paths is the first step. The harder question is how we actually steer toward a better future. None of the technologies coming in the next decade guarantee a good outcome in fact, several of them can push us straight onto the dark branches if we aren't careful. Still, they are the main levers we have to avoid those traps and build a better world.
 
 1.) AI
  
