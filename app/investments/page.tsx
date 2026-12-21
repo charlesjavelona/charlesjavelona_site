@@ -85,7 +85,10 @@ export default function InvestmentsPage() {
   return (
     <>
       <h1 className="text-3xl font-normal mb-2">Investments</h1>
-      <p className="text-muted-foreground mb-10">Companies invested in</p>
+      <p className="text-muted-foreground mb-2">Companies invested in</p>
+      <p className="text-muted-foreground text-sm mb-10">
+        This page is updated occasionally, so it may not include my most recent investments.
+      </p>
 
       <div className="overflow-x-auto">
         <table className="w-full text-sm border-collapse">
